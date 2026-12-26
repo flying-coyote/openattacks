@@ -1,0 +1,362 @@
+#!/usr/bin/env node
+/**
+ * Generate a social-ready PNG for the rolling last-30-days AI attacks graphic.
+ *
+ * Usage:
+ *   node scripts/generate-last-30-days.mjs [--as-of YYYY-MM-DD] [--limit 30] [--out path]
+ *
+ * Default output: public/last-30-days.png
+ */
+
+import {
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  existsSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+import { readCatalog } from "./lib/catalog.mjs";
+import { readAnnotations } from "../src/lib/annotations.mjs";
+import {
+  selectLast30Days,
+  buildCards,
+  formatRangeLabel,
+  formatRangeFooter,
+  gridColumns,
+  LOGO_DIR,
+} from "../src/lib/last-30-days-core.mjs";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const DEFAULT_OUT = join(ROOT, "public", "last-30-days.png");
+
+const ROLE_SHORT = {
+  ai_agent_or_mcp_as_target: "Agent as target",
+  attacker_uses_ai_as_operator: "AI as operator",
+  ai_tool_as_lure: "AI tool as lure",
+  llm_generated_malware: "Generated malware",
+  ai_credential_theft: "Credential theft",
+  other: "Other",
+  ai_infra_as_c2: "AI as C2",
+};
+
+function parseArgs(argv) {
+  const opts = {
+    asOf: undefined,
+    limit: 30,
+    out: DEFAULT_OUT,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--as-of") opts.asOf = argv[++i];
+    else if (arg === "--limit") opts.limit = Number(argv[++i]);
+    else if (arg === "--out") opts.out = resolve(argv[++i]);
+    else if (arg === "--help" || arg === "-h") {
+      console.log(
+        "Usage: node scripts/generate-last-30-days.mjs [--as-of YYYY-MM-DD] [--limit 30] [--out path]",
+      );
+      process.exit(0);
+    } else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return opts;
+}
+
+function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function logoDataUri(slug) {
+  if (!slug) return null;
+  for (const ext of [".svg", ".png", ".webp"]) {
+    const path = join(LOGO_DIR, `${slug}${ext}`);
+    if (!existsSync(path)) continue;
+    if (ext === ".svg") {
+      const svg = readFileSync(path, "utf8");
+      return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    }
+    const mime = ext === ".png" ? "image/png" : "image/webp";
+    return `data:${mime};base64,${readFileSync(path).toString("base64")}`;
+  }
+  return null;
+}
+
+function renderHtml({ cards, range, count }) {
+  const cols = gridColumns(count);
+  const label = formatRangeLabel(range);
+  const footerRange = formatRangeFooter(range);
+  const cardHtml = cards
+    .map((card) => {
+      const num = String(card.index).padStart(2, "0");
+      const uri = logoDataUri(card.logo.slug);
+      const mark =
+        uri ?
+          `<img class="logo-img" src="${uri}" alt="" />`
+        : `<span class="monogram">${esc(card.monogram)}</span>`;
+      return `<article class="card">
+  <div class="tile">
+    <span class="badge">${num}</span>
+    ${mark}
+  </div>
+  <h3>${esc(card.title)}</h3>
+  <p>${esc(card.impact)}</p>
+</article>`;
+    })
+    .join("\n");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Inter Tight";
+    src: local("Inter Tight"), local("InterTight"), local("Arial");
+    font-weight: 400 700;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 2400px;
+    background: #f4f4f5;
+    color: #18181b;
+    font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .poster {
+    padding: 64px 72px 48px;
+  }
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: end;
+    margin-bottom: 48px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid #d4d4d8;
+  }
+  .brand {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .brand span.open { color: #18181b; }
+  .brand span.attacks {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    background: #10b981;
+    color: #042f2e;
+  }
+  .title {
+    font-size: 64px;
+    line-height: 0.95;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .title .hl {
+    display: inline-block;
+    background: #10b981;
+    color: #042f2e;
+    padding: 4px 14px 8px;
+    margin: 8px 0;
+  }
+  .subtitle {
+    margin-top: 16px;
+    font-size: 20px;
+    color: #71717a;
+    font-weight: 500;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding-left: 28px;
+    border-left: 1px solid #d4d4d8;
+    align-self: center;
+  }
+  .date-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .date-box small {
+    font-size: 13px;
+    font-weight: 500;
+    color: #71717a;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .badge-oa {
+    width: 84px;
+    height: 84px;
+    border-radius: 18px;
+    background: #101013;
+    color: #10b981;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.03em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(${cols}, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+  .card h3 {
+    margin-top: 12px;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .card p {
+    margin-top: 4px;
+    font-size: 16px;
+    color: #52525b;
+    font-weight: 500;
+  }
+  .tile {
+    position: relative;
+    aspect-ratio: 1.55 / 1;
+    background: #0c1220;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 42px;
+    height: 28px;
+    padding: 0 8px;
+    background: #10b981;
+    color: #042f2e;
+    font-size: 14px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    letter-spacing: 0.02em;
+  }
+  .logo-img {
+    width: 46%;
+    height: 46%;
+    object-fit: contain;
+  }
+  .monogram {
+    font-size: 42px;
+    font-weight: 700;
+    color: #e4e4e7;
+    letter-spacing: -0.04em;
+  }
+  .footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #d4d4d8;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font-size: 15px;
+    color: #52525b;
+  }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <header class="header">
+      <div>
+        <div class="brand"><span class="open">Open</span><span class="attacks">Attacks</span></div>
+        <h1 class="title">
+          Top ${count} AI<br />
+          <span class="hl">Attacks</span><br />
+          In Last 30 Days
+        </h1>
+        <p class="subtitle">Catalog entries · reported campaigns · agent / MCP paths</p>
+      </div>
+      <div class="meta">
+        <div class="date-box">
+          <small>Report window</small>
+          <span>${esc(label)}</span>
+        </div>
+        <div class="badge-oa" aria-hidden="true">OA</div>
+      </div>
+    </header>
+    <section class="grid">
+      ${cardHtml}
+    </section>
+    <footer class="footer">
+      <span>Editorial selection · Newest ${count} in the rolling window · Not a severity ranking</span>
+      <span>openattacks.ai · Reports ${esc(footerRange)}</span>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const { entries, errors } = readCatalog();
+  if (errors.length) {
+    console.error(errors.join("\n"));
+    process.exitCode = 1;
+    return;
+  }
+  const presentations = readAnnotations("presentation");
+  const roles = Object.fromEntries(
+    Object.entries(ROLE_SHORT).map(([id, short]) => [id, { short }]),
+  );
+  const { selected, range, totalInWindow } = selectLast30Days(
+    entries.map((e) => e.data),
+    { asOf: opts.asOf, limit: opts.limit },
+  );
+  const cards = buildCards(selected, presentations, roles, "/");
+  const html = renderHtml({
+    cards,
+    range,
+    count: cards.length,
+  });
+
+  const tmpHtml = join(ROOT, ".cache", "last-30-days-poster.html");
+  mkdirSync(dirname(tmpHtml), { recursive: true });
+  writeFileSync(tmpHtml, html);
+
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 2400, height: 1600 },
+      deviceScaleFactor: 1,
+    });
+    await page.goto(pathToFileURL(tmpHtml).href, {
+      waitUntil: "networkidle",
+    });
+    const poster = page.locator(".poster");
+    await poster.waitFor();
+    mkdirSync(dirname(opts.out), { recursive: true });
+    await poster.screenshot({ path: opts.out, type: "png" });
+  } finally {
+    await browser.close();
+  }
+
+  console.log(
+    `Wrote ${opts.out} (${cards.length} of ${totalInWindow} in ${formatRangeFooter(range)})`,
+  );
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

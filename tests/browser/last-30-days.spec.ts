@@ -1,0 +1,34 @@
+import { test, expect } from "@playwright/test";
+
+test("last-30-days preview shows the card grid and PNG download", async ({
+  page,
+}) => {
+  await page.goto("/last-30-days/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Last 30 days" }),
+  ).toBeVisible();
+  const section = page.locator("section.last30");
+  await expect(section).toBeVisible();
+  const count = Number(await section.getAttribute("data-last30-count"));
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThanOrEqual(30);
+  await expect(page.locator(".last30-card")).toHaveCount(count);
+  const first = page.locator(".last30-card").first();
+  await expect(first).toHaveAttribute("href", /\/attacks\/.+\//);
+  const downloads = page.getByRole("link", { name: /Download PNG|Download last-30-days\.png/ });
+  await expect(downloads.first()).toBeVisible();
+  await expect(downloads.first()).toHaveAttribute("href", /last-30-days\.png$/);
+  const poster = page.locator(".last30-poster-preview img");
+  await expect(poster).toBeVisible();
+  const imageResponse = await page.request.get("/last-30-days.png");
+  expect(imageResponse.ok()).toBeTruthy();
+  expect(imageResponse.headers()["content-type"]).toMatch(/image\/png/);
+});
+
+test("last-30-days page fits a phone viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/last-30-days/");
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBe(true);
+});

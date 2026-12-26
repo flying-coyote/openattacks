@@ -2,5 +2,8 @@
   "title": "Bloom Project Dibs: agents install unclaimed package names",
   "summary": "Bloom registered placeholder packages that stale skills and instruction files still named. Enterprise agents, including at Fortune 500 firms, downloaded them on their own.",
   "environments": ["agents", "development"],
-  "evidence": "research"
+  "evidence": "research",
+  "logo": "github",
+  "card_title": "DIBS skill",
+  "impact": "Rotsquatting"
 }
