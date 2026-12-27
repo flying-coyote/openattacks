@@ -56,8 +56,10 @@ const rangeFooter = formatRangeFooter(range);
         Top {cards.length} AI attacks in the last 30 days
       </h2>
       <p>
-        Newest catalog entries from {rangeFooter}. Logos are optional; cards
-        without a bundled mark use a monogram fallback.
+        Newest catalog entries from {rangeFooter}. Cards are framed as org
+        incidents, ecosystem / supply-chain abuse, AOF / tooling campaigns, or
+        research / telemetry — logos mark the subject, not always a breached
+        org.
       </p>
     </div>
     <div class="last30-meta">
@@ -75,6 +77,13 @@ const rangeFooter = formatRangeFooter(range);
     </div>
   </header>
 
+  <ul class="last30-legend" aria-label="Entry types">
+    <li><span class="kind-dot kind-incident"></span> Org incident</li>
+    <li><span class="kind-dot kind-ecosystem"></span> Ecosystem</li>
+    <li><span class="kind-dot kind-tooling"></span> AOF / tooling</li>
+    <li><span class="kind-dot kind-research"></span> Research</li>
+  </ul>
+
   {
     cards.length === 0 ? (
       <p class="last30-empty">No catalog entries fall in this 30-day window.</p>
@@ -86,10 +95,14 @@ const rangeFooter = formatRangeFooter(range);
               class="last30-card"
               href={href(`attacks/${card.id}/`)}
               data-attack-id={card.id}
+              data-card-kind={card.kind.id}
             >
               <div class="last30-tile" aria-hidden="true">
                 <span class="last30-badge">
                   {String(card.index).padStart(2, "0")}
+                </span>
+                <span class={`last30-kind kind-${card.kind.id}`}>
+                  {card.kind.short}
                 </span>
                 {card.logo.path ? (
                   <img
@@ -105,7 +118,7 @@ const rangeFooter = formatRangeFooter(range);
                 )}
               </div>
               <h3>{card.title}</h3>
-              <p>{card.impact}</p>
+              <p>{card.subtitle}</p>
             </a>
           </li>
         ))}
@@ -115,7 +128,8 @@ const rangeFooter = formatRangeFooter(range);
 
   <p class="last30-footnote">
     Editorial selection · Newest {cards.length} of {totalInWindow} in the
-    window · Not a severity ranking
+    window · Not a severity ranking · Logos mark subjects, not necessarily
+    breached orgs
   </p>
 </section>
 
@@ -123,6 +137,10 @@ const rangeFooter = formatRangeFooter(range);
   .last30 {
     --last30-tile: #0c1220;
     --last30-badge: var(--accent);
+    --kind-incident: #f97316;
+    --kind-ecosystem: #38bdf8;
+    --kind-tooling: #a78bfa;
+    --kind-research: #94a3b8;
     margin: 0 0 2.5rem;
   }
   .last30-header {
@@ -130,12 +148,12 @@ const rangeFooter = formatRangeFooter(range);
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 1.5rem 2rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1rem;
     padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--line);
   }
   .last30-intro {
-    max-width: 40rem;
+    max-width: 42rem;
   }
   .last30-intro h2 {
     font-size: clamp(1.6rem, 2.4vw, 2.1rem);
@@ -165,6 +183,39 @@ const rangeFooter = formatRangeFooter(range);
   .last30-date-value {
     font-size: 0.95rem;
     font-weight: 600;
+  }
+  .last30-legend {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .last30-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .kind-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--kind-research);
+  }
+  .kind-dot.kind-incident {
+    background: var(--kind-incident);
+  }
+  .kind-dot.kind-ecosystem {
+    background: var(--kind-ecosystem);
+  }
+  .kind-dot.kind-tooling {
+    background: var(--kind-tooling);
+  }
+  .kind-dot.kind-research {
+    background: var(--kind-research);
   }
   .last30-grid {
     list-style: none;
@@ -212,6 +263,29 @@ const rangeFooter = formatRangeFooter(range);
     place-items: center;
     letter-spacing: 0.02em;
   }
+  .last30-kind {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.4rem;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #e4e4e7;
+    opacity: 0.9;
+  }
+  .last30-kind.kind-incident {
+    color: var(--kind-incident);
+  }
+  .last30-kind.kind-ecosystem {
+    color: var(--kind-ecosystem);
+  }
+  .last30-kind.kind-tooling {
+    color: var(--kind-tooling);
+  }
+  .last30-kind.kind-research {
+    color: var(--kind-research);
+  }
   .last30-logo {
     width: 42%;
     height: 42%;
@@ -231,8 +305,9 @@ const rangeFooter = formatRangeFooter(range);
   }
   .last30-card p {
     margin: 0;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     color: var(--muted);
+    line-height: 1.3;
   }
   .last30-footnote,
   .last30-empty {

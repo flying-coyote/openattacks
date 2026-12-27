@@ -24,6 +24,33 @@ export const IMPACT_FROM_EVIDENCE = {
   unclassified: "Catalog entry",
 };
 
+/**
+ * How to read a card: does the logo mark a breached org, an ecosystem
+ * surface, offensive tooling, or a research/telemetry disclosure?
+ */
+export const CARD_KINDS = {
+  incident: {
+    id: "incident",
+    label: "Org incident",
+    short: "Incident",
+  },
+  ecosystem: {
+    id: "ecosystem",
+    label: "Ecosystem",
+    short: "Ecosystem",
+  },
+  tooling: {
+    id: "tooling",
+    label: "AOF / tooling",
+    short: "Tooling",
+  },
+  research: {
+    id: "research",
+    label: "Research",
+    short: "Research",
+  },
+};
+
 /** Known brand / ecosystem logos (Simple Icons slug or bundled filename stem). */
 export const LOGO_ALIASES = {
   microsoft: "microsoft",
@@ -80,6 +107,10 @@ export const LOGO_ALIASES = {
   canada: "canada",
   "united kingdom": "unitedkingdom",
   uk: "unitedkingdom",
+  citrix: "citrix",
+  netscaler: "citrix",
+  julia: "julia",
+  litellm: "litellm",
 };
 
 export function dateKey(date) {
@@ -196,6 +227,44 @@ export function cardImpact(attack, presentation = {}, roles = {}) {
   return "AI-enabled attack";
 }
 
+export function cardKind(attack, presentation = {}) {
+  const curated = presentation.card_kind;
+  if (curated && CARD_KINDS[curated]) return CARD_KINDS[curated];
+  const text = [
+    presentation.title,
+    attack.name,
+    attack.technique_summary,
+    attack.victims_and_sectors,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  if (
+    presentation.evidence === "research" ||
+    presentation.evidence === "finding" ||
+    presentation.evidence === "provider" ||
+    presentation.evidence === "analysis"
+  )
+    return CARD_KINDS.research;
+  if (
+    /supply.?chain|typosquat|rotsquat|slopsquat|pypi|npm|hugging\s*face|skills\.sh|clickfix/.test(
+      text,
+    )
+  )
+    return CARD_KINDS.ecosystem;
+  if (
+    /\baof\b|artex|cyberstrike|oktos|hermes|agentic offensive|mcp gateway|mooncrack|nemesiis/.test(
+      text,
+    )
+  )
+    return CARD_KINDS.tooling;
+  if (/breach|suspend|webshell|compromis|incident/.test(text))
+    return CARD_KINDS.incident;
+  if (presentation.evidence === "vulnerability") return CARD_KINDS.research;
+  if (presentation.evidence === "campaign") return CARD_KINDS.tooling;
+  return CARD_KINDS.research;
+}
+
 export function logoFileExists(slug) {
   if (!slug) return false;
   for (const ext of [".svg", ".png", ".webp"]) {
@@ -286,12 +355,15 @@ export function buildCards(attacks, presentations, roles = {}, base = "/") {
     const presentation = presentations[attack.id] || {};
     const title = cardTitle(attack, presentation);
     const impact = cardImpact(attack, presentation, roles);
+    const kind = cardKind(attack, presentation);
     const logo = resolveLogo(attack, presentation, base);
     return {
       index: index + 1,
       id: attack.id,
       title,
       impact,
+      kind,
+      subtitle: `${kind.short} · ${impact}`,
       logo,
       monogram: monogram(title),
       date_reported: attack.date_reported,

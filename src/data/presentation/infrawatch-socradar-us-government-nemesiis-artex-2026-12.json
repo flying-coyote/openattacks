@@ -1,8 +1,13 @@
 {
   "title": "Infrawatch and SOCRadar: NemesIIS webshells on U.S. government IIS",
   "summary": "One operator's logs list webshells on U.S. government IIS servers after NemesIIS. A later DOJ OCIO alert-system breach is reported separately and is not tied to this register.",
-  "environments": ["windows", "cloud"],
+  "environments": [
+    "windows",
+    "cloud"
+  ],
   "evidence": "campaign",
-  "card_title": "NemesIIS",
-  "impact": "Webshell"
+  "logo": null,
+  "card_title": "NemesIIS webshells",
+  "impact": "Gov IIS",
+  "card_kind": "incident"
 }

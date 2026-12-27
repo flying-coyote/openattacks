@@ -13,8 +13,11 @@ test("last-30-days preview shows the card grid and PNG download", async ({
   expect(count).toBeGreaterThan(0);
   expect(count).toBeLessThanOrEqual(30);
   await expect(page.locator(".last30-card")).toHaveCount(count);
+  await expect(page.getByLabel("Entry types")).toBeVisible();
   const first = page.locator(".last30-card").first();
   await expect(first).toHaveAttribute("href", /\/attacks\/.+\//);
+  await expect(first).toHaveAttribute("data-card-kind", /incident|ecosystem|tooling|research/);
+  await expect(first.locator(".last30-kind")).toBeVisible();
   const downloads = page.getByRole("link", { name: /Download PNG|Download last-30-days\.png/ });
   await expect(downloads.first()).toBeVisible();
   await expect(downloads.first()).toHaveAttribute("href", /last-30-days\.png$/);

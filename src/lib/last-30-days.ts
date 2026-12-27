@@ -14,6 +14,7 @@ export const IMPACT_FROM_EVIDENCE = impl.IMPACT_FROM_EVIDENCE as Record<
   string,
   string
 >;
+export const CARD_KINDS = impl.CARD_KINDS as Record<string, Last30Kind>;
 export const LOGO_ALIASES = impl.LOGO_ALIASES as Record<string, string>;
 export const LOGO_DIR = impl.LOGO_DIR as string;
 export const dateKey = impl.dateKey as (date: string) => string;
@@ -55,11 +56,19 @@ export type Last30Logo = {
   fallback: "monogram" | null;
 };
 
+export type Last30Kind = {
+  id: "incident" | "ecosystem" | "tooling" | "research";
+  label: string;
+  short: string;
+};
+
 export type Last30Card = {
   index: number;
   id: string;
   title: string;
   impact: string;
+  kind: Last30Kind;
+  subtitle: string;
   logo: Last30Logo;
   monogram: string;
   date_reported: string;
@@ -96,6 +105,13 @@ export function cardImpact(
   return impl.cardImpact(attack, presentation, roles) as string;
 }
 
+export function cardKind(
+  attack: Attack,
+  presentation?: Partial<Presentation>,
+): Last30Kind {
+  return impl.cardKind(attack, presentation) as Last30Kind;
+}
+
 export function inferLogoSlug(
   attack: Attack,
   presentation?: Partial<Presentation>,
@@ -125,12 +141,15 @@ export function buildCards(
     const presentation = presentations[attack.id] || {};
     const title = cardTitle(attack, presentation);
     const impact = cardImpact(attack, presentation, roles);
+    const kind = cardKind(attack, presentation);
     const logo = resolveLogo(attack, presentation, base);
     return {
       index: index + 1,
       id: attack.id,
       title,
       impact,
+      kind,
+      subtitle: `${kind.short} · ${impact}`,
       logo,
       monogram: monogram(title),
       date_reported: attack.date_reported,

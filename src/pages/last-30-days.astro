@@ -24,8 +24,9 @@ const pngHref = href("last-30-days.png");
       <span class="eyebrow">SOCIAL GRAPHIC PREVIEW</span>
       <h1>Last 30 days</h1>
       <p>
-        A rolling look at the newest catalog entries — staged as its own page
-        so we can tune the card grid before promoting it on the landing page.
+        A rolling look at the newest catalog entries — org incidents, ecosystem
+        abuse, AOF / tooling campaigns, and research / telemetry disclosures.
+        Logos mark the subject of each card, not always a breached org.
         {totalInWindow} reports fall in this window; the graphic shows the
         newest {selected.length}.
       </p>
@@ -58,8 +59,9 @@ const pngHref = href("last-30-days.png");
           loading="lazy"
         />
         <figcaption>
-          Regenerated with <code>npm run last30:png</code>. Logos are optional
-          presentation metadata; missing marks fall back to monograms.
+          Regenerated with <code>npm run last30:png</code>. Brand-colored logos
+          are optional; missing marks fall back to monograms. Entry-type labels
+          keep research and tooling cards from reading as org breaches.
         </figcaption>
       </figure>
     </aside>

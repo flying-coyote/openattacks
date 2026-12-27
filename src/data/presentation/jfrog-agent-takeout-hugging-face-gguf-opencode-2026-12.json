@@ -1,9 +1,14 @@
 {
   "title": "JFrog Agent Takeout: poisoned GGUF runs a Windows miner",
   "summary": "A Hugging Face GGUF and Ollama Modelfile hid prompts that made local coding agents run a Windows stealer and Monero miner. JFrog reproduced the forced shell call.",
-  "environments": ["agents", "windows", "development"],
+  "environments": [
+    "agents",
+    "windows",
+    "development"
+  ],
   "evidence": "analysis",
   "logo": "huggingface",
-  "card_title": "Hugging Face GGUF",
-  "impact": "Prompt injection"
+  "card_title": "HF GGUF miner",
+  "impact": "Prompt injection",
+  "card_kind": "ecosystem"
 }

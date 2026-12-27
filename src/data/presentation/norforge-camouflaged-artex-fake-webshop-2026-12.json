@@ -1,9 +1,13 @@
 {
   "title": "NorForge: leaked ARTEX backup behind a fake webshop",
   "summary": "NorForge found a 122 GB ARTEX backup whose tasks chased gift cards and frontier-model API keys, with the console hidden behind a fake webshop.",
-  "environments": ["cloud", "web"],
+  "environments": [
+    "cloud",
+    "web"
+  ],
   "evidence": "analysis",
-  "logo": "anthropic",
-  "card_title": "Fake webshop",
-  "impact": "Agentic intrusion"
+  "logo": null,
+  "card_title": "Fake webshop AOF",
+  "impact": "Agentic campaign",
+  "card_kind": "tooling"
 }

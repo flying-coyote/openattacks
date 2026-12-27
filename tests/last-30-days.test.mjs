@@ -10,9 +10,11 @@ import {
   buildCards,
   cardTitle,
   cardImpact,
+  cardKind,
   inferLogoSlug,
   monogram,
   LOGO_DIR,
+  CARD_KINDS,
 } from "../src/lib/last-30-days-core.mjs";
 
 const { entries } = readCatalog();
@@ -62,11 +64,14 @@ test("optional presentation logo fields stay optional for validation", () => {
     if (presentation.impact != null) {
       assert.equal(typeof presentation.impact, "string");
     }
+    if (presentation.card_kind != null) {
+      assert.ok(CARD_KINDS[presentation.card_kind], id);
+    }
     void id;
   }
 });
 
-test("card builders produce numbered cards with titles and impacts", () => {
+test("card builders produce numbered cards with titles, kinds, and impacts", () => {
   const { selected } = selectLast30Days(attacks, {
     asOf: "2026-12-26",
     limit: 10,
@@ -78,7 +83,27 @@ test("card builders produce numbered cards with titles and impacts", () => {
   assert.equal(cards[0].index, 1);
   assert.ok(cards[0].title.trim());
   assert.ok(cards[0].impact.trim());
+  assert.ok(cards[0].kind?.id);
+  assert.ok(cards[0].subtitle.includes("·"));
   assert.ok(cards[0].monogram);
+  assert.ok(cards.every((card) => card.title.length <= 28));
+});
+
+test("cardKind honors curated framing over publisher logos", () => {
+  assert.equal(
+    cardKind(
+      { name: "Microsoft observes ARTEX" },
+      { card_kind: "research", evidence: "provider" },
+    ).id,
+    "research",
+  );
+  assert.equal(
+    cardKind(
+      { name: "PyPI supply chain" },
+      { card_kind: "ecosystem", evidence: "campaign" },
+    ).id,
+    "ecosystem",
+  );
 });
 
 test("monogram and title helpers stay short", () => {

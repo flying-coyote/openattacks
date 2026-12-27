@@ -93,18 +93,20 @@ function renderHtml({ cards, range, count }) {
   const cardHtml = cards
     .map((card) => {
       const num = String(card.index).padStart(2, "0");
+      const kindId = card.kind?.id || "research";
       const uri = logoDataUri(card.logo.slug);
       const mark =
         uri ?
           `<img class="logo-img" src="${uri}" alt="" />`
         : `<span class="monogram">${esc(card.monogram)}</span>`;
-      return `<article class="card">
+      return `<article class="card" data-kind="${esc(kindId)}">
   <div class="tile">
     <span class="badge">${num}</span>
+    <span class="kind kind-${esc(kindId)}">${esc(card.kind?.short || "Research")}</span>
     ${mark}
   </div>
   <h3>${esc(card.title)}</h3>
-  <p>${esc(card.impact)}</p>
+  <p>${esc(card.subtitle || card.impact)}</p>
 </article>`;
     })
     .join("\n");
@@ -173,7 +175,30 @@ function renderHtml({ cards, range, count }) {
     font-size: 20px;
     color: #71717a;
     font-weight: 500;
+    max-width: 52rem;
   }
+  .legend {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 15px;
+    color: #52525b;
+    font-weight: 600;
+  }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .legend .l-incident::before { background: #f97316; }
+  .legend .l-ecosystem::before { background: #38bdf8; }
+  .legend .l-tooling::before { background: #a78bfa; }
+  .legend .l-research::before { background: #94a3b8; }
   .meta {
     display: flex;
     align-items: center;
@@ -224,9 +249,10 @@ function renderHtml({ cards, range, count }) {
   }
   .card p {
     margin-top: 4px;
-    font-size: 16px;
+    font-size: 15px;
     color: #52525b;
     font-weight: 500;
+    line-height: 1.25;
   }
   .tile {
     position: relative;
@@ -252,6 +278,19 @@ function renderHtml({ cards, range, count }) {
     place-items: center;
     letter-spacing: 0.02em;
   }
+  .kind {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .kind-incident { color: #f97316; }
+  .kind-ecosystem { color: #38bdf8; }
+  .kind-tooling { color: #a78bfa; }
+  .kind-research { color: #94a3b8; }
   .logo-img {
     width: 46%;
     height: 46%;
@@ -285,7 +324,13 @@ function renderHtml({ cards, range, count }) {
           <span class="hl">Attacks</span><br />
           In Last 30 Days
         </h1>
-        <p class="subtitle">Catalog entries · reported campaigns · agent / MCP paths</p>
+        <p class="subtitle">Org incidents · ecosystem abuse · AOF / tooling · research &amp; telemetry. Logos mark subjects, not always breached orgs.</p>
+        <div class="legend">
+          <span class="l-incident">Org incident</span>
+          <span class="l-ecosystem">Ecosystem</span>
+          <span class="l-tooling">AOF / tooling</span>
+          <span class="l-research">Research</span>
+        </div>
       </div>
       <div class="meta">
         <div class="date-box">
@@ -299,7 +344,7 @@ function renderHtml({ cards, range, count }) {
       ${cardHtml}
     </section>
     <footer class="footer">
-      <span>Editorial selection · Newest ${count} in the rolling window · Not a severity ranking</span>
+      <span>Editorial selection · Newest ${count} in the rolling window · Not a severity ranking · Logos ≠ breached orgs</span>
       <span>openattacks.ai · Reports ${esc(footerRange)}</span>
     </footer>
   </div>

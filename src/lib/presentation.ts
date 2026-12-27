@@ -36,6 +36,12 @@ export interface Presentation {
   card_title?: string | null;
   /** Optional 2–4 word impact/technique line for the graphic. */
   impact?: string | null;
+  /**
+   * Optional card framing for the last-30-days graphic.
+   * incident = breached/affected org; ecosystem = package/platform abuse;
+   * tooling = AOF/MCP/offensive campaign; research = disclosure/telemetry.
+   */
+  card_kind?: "incident" | "ecosystem" | "tooling" | "research" | null;
 }
 // One file per attack (src/data/presentation/<attack-id>.json) so batches never edit the same file.
 const curated = Object.fromEntries(

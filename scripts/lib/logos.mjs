@@ -1,5 +1,6 @@
 /**
- * Logo fetch / verify helpers. Prefer Simple Icons SVGs (CC0).
+ * Logo fetch / verify helpers.
+ * Prefer multi-color brand SVGs; otherwise Simple Icons tinted with brand hex.
  */
 
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
@@ -9,6 +10,11 @@ import {
   logoFileExists,
   inferLogoSlug,
 } from "../../src/lib/last-30-days-core.mjs";
+import {
+  MULTICOLOR_SVGS,
+  BRAND_COLORS,
+  colorizeSimpleIcon,
+} from "./brand-logos.mjs";
 
 /** Prefer a pinned Simple Icons release that still ships common brand marks. */
 const SIMPLE_ICONS_SOURCES = [
@@ -34,15 +40,18 @@ export const CORE_LOGO_SLUGS = [
   "nodedotjs",
   "vite",
   "paloaltonetworks",
-  "crowdstrike",
   "kaspersky",
   "jfrog",
   "posthog",
   "perplexity",
   "cisco",
-  "sophos",
-  "checkpoint",
   "bitdefender",
+  "deepseek",
+  "windows",
+  "citrix",
+  "ivanti",
+  "julia",
+  "litellm",
 ];
 
 export function ensureLogoDir() {
@@ -69,8 +78,7 @@ export async function fetchSimpleIcon(slug, { timeoutMs = 15000 } = {}) {
         errors.push(`${base}: not an SVG`);
         continue;
       }
-      // Force white fill so logos read on the dark tile.
-      return tintLogoSvg(svg);
+      return colorizeSimpleIcon(svg, BRAND_COLORS[slug]);
     } catch (error) {
       errors.push(`${base}: ${error.message}`);
     } finally {
@@ -80,26 +88,24 @@ export async function fetchSimpleIcon(slug, { timeoutMs = 15000 } = {}) {
   throw new Error(`No source for ${slug} (${errors.join("; ")})`);
 }
 
-export function tintLogoSvg(svg) {
-  let out = svg;
-  // Strip fixed brand fills so the tile can show a uniform white mark.
-  out = out.replace(/\sfill="(?!none)[^"]*"/gi, "");
-  out = out.replace(/<svg\b([^>]*)>/i, (match, attrs) => {
-    if (/\bfill=/i.test(attrs)) return match;
-    return `<svg${attrs} fill="#ffffff">`;
-  });
-  if (!/\bfill="#ffffff"/i.test(out))
-    out = out.replace(/<svg\b/i, '<svg fill="#ffffff" ');
-  return out;
+/** @deprecated kept for callers; brand colorization replaces white tinting. */
+export function tintLogoSvg(svg, hex = "#ffffff") {
+  return colorizeSimpleIcon(svg, hex);
 }
 
 export async function writeLogo(slug, { force = false } = {}) {
   ensureLogoDir();
   const dest = join(LOGO_DIR, `${slug}.svg`);
   if (!force && existsSync(dest)) return { slug, path: dest, skipped: true };
+
+  if (MULTICOLOR_SVGS[slug]) {
+    writeFileSync(dest, `${MULTICOLOR_SVGS[slug].trim()}\n`);
+    return { slug, path: dest, skipped: false, source: "multicolor" };
+  }
+
   const svg = await fetchSimpleIcon(slug);
   writeFileSync(dest, `${svg.trim()}\n`);
-  return { slug, path: dest, skipped: false };
+  return { slug, path: dest, skipped: false, source: "simple-icons" };
 }
 
 export function readPresentation(id, directory) {
@@ -113,121 +119,6 @@ export function writePresentation(id, data, directory) {
   writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 }
 
-const SLUG_LABELS = {
-  huggingface: "Hugging Face",
-  github: "GitHub",
-  npm: "npm",
-  pypi: "PyPI",
-  microsoft: "Microsoft",
-  openai: "OpenAI",
-  anthropic: "Anthropic",
-  amazonaws: "AWS",
-  googlegemini: "Gemini",
-  elasticsearch: "Elastic",
-  docker: "Docker",
-  python: "Python",
-  nodedotjs: "Node.js",
-  vite: "Vite",
-  paloaltonetworks: "Unit 42",
-  kaspersky: "Kaspersky",
-  jfrog: "JFrog",
-  posthog: "PostHog",
-  perplexity: "Perplexity",
-  cisco: "Cisco",
-  bitdefender: "Bitdefender",
-  windows: "Windows",
-  deepseek: "DeepSeek",
-};
-
-function impactFromText(attack, presentation = {}) {
-  const text = [
-    presentation.title,
-    attack.name,
-    attack.technique_summary,
-    ...(attack.ai_tooling_and_models || []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  if (/clickfix|win\+?r|fake fix/.test(text)) return "ClickFix lure";
-  if (/supply.?chain|typosquat|slopsquat|rotsquat|pypi|npm worm/.test(text))
-    return "Supply chain";
-  if (/prompt.?injection/.test(text)) return "Prompt injection";
-  if (/credential|secret.?theft|api.?key|token/.test(text))
-    return "Credential theft";
-  if (/ransom/.test(text)) return "Ransomware assist";
-  if (/mcp/.test(text)) return "MCP abuse";
-  if (/deepfake|recruit/.test(text)) return "AI social eng.";
-  if (/pickle|gguf|model/.test(text)) return "Malicious model";
-  if (/cve-|rce|zero.?day|vulnerab/.test(text)) return "Vulnerability";
-  if (/artex|agentic|aof\b/.test(text)) return "Agentic intrusion";
-  const roleImpacts = {
-    ai_agent_or_mcp_as_target: "Agent / MCP target",
-    attacker_uses_ai_as_operator: "AI as operator",
-    ai_tool_as_lure: "AI tool lure",
-    llm_generated_malware: "LLM-made malware",
-    ai_credential_theft: "Credential theft",
-    ai_infra_as_c2: "AI infra as C2",
-    other: "AI-enabled attack",
-  };
-  if (roleImpacts[attack.ai_role]) return roleImpacts[attack.ai_role];
-  if (presentation.evidence === "vulnerability") return "Vulnerability";
-  if (presentation.evidence === "campaign") return "Reported campaign";
-  if (presentation.evidence === "analysis") return "Malware analysis";
-  return "AI-enabled attack";
-}
-
-function titleFromText(attack, presentation = {}, slug) {
-  const title = (presentation.title || attack.name || "").trim();
-  const afterColon = title.match(/^[^:]{2,48}:\s+(.+)$/);
-  const body = (afterColon ? afterColon[1] : title).trim();
-
-  // If a known brand appears in the visible title, prefer its short label.
-  if (slug && SLUG_LABELS[slug]) {
-    const needle = Object.entries(SLUG_LABELS).find(([, label]) => label === SLUG_LABELS[slug])?.[0];
-    const aliases = Object.entries(
-      // local copy of common title spellings
-      {
-        huggingface: ["hugging face", "huggingface"],
-        github: ["github"],
-        npm: ["npm"],
-        pypi: ["pypi"],
-        microsoft: ["microsoft"],
-        openai: ["openai"],
-        anthropic: ["anthropic", "claude"],
-        amazonaws: ["aws", "bedrock", "amazon"],
-        elasticsearch: ["elastic"],
-        posthog: ["posthog"],
-        perplexity: ["perplexity"],
-        vite: ["vite"],
-        deepseek: ["deepseek"],
-        windows: ["windows"],
-        jfrog: ["jfrog"],
-        kaspersky: ["kaspersky"],
-      },
-    );
-    for (const [key, names] of aliases) {
-      if (key !== slug) continue;
-      if (names.some((n) => body.toLowerCase().includes(n) || title.toLowerCase().includes(n)))
-        return SLUG_LABELS[slug];
-    }
-    void needle;
-  }
-
-  // Compact lead phrase: stop at a verb-ish break when possible.
-  const clipped = body
-    .replace(/^(the|a|an)\s+/i, "")
-    .split(
-      /\s+(?:push(?:es|ed)?|used?|uses|using|exposes?|exploits?|hijacks?|steals?|targets?|against|via|with|from|for|to|in|on)\s+/i,
-    )[0]
-    .split(/[–—,:.(]/)[0]
-    .trim();
-  const words = clipped.split(/\s+/).filter(Boolean);
-  if (words.length && words.join(" ").length <= 40)
-    return words.slice(0, 5).join(" ");
-  return body.split(/\s+/).slice(0, 4).join(" ");
-}
-
 /**
  * Suggest impact / card_title when absent. Conservative: short, factual.
  * Pass { refresh: true } to replace prior auto-style card fields.
@@ -238,17 +129,54 @@ export function suggestCardFields(
   { refresh = false } = {},
 ) {
   const next = { ...presentation };
-  if (!next.logo) {
+  if (!Object.hasOwn(next, "logo") || next.logo === undefined) {
     const slug = inferLogoSlug(attack, presentation);
     if (slug) next.logo = slug;
   }
   if (refresh || !next.card_title?.trim()) {
-    next.card_title = titleFromText(attack, presentation, next.logo);
+    next.card_title = (presentation.title || attack.name || "")
+      .replace(/^[^:]{2,48}:\s+/, "")
+      .split(/\s+/)
+      .slice(0, 4)
+      .join(" ");
   }
   if (refresh || !next.impact?.trim()) {
-    next.impact = impactFromText(attack, presentation);
+    next.impact = presentation.evidence === "vulnerability"
+      ? "Vulnerability"
+      : presentation.evidence === "research"
+        ? "Research"
+        : "AI-enabled attack";
+  }
+  if (refresh || !next.card_kind) {
+    next.card_kind = inferCardKind(attack, presentation);
   }
   return next;
+}
+
+export function inferCardKind(attack, presentation = {}) {
+  if (presentation.card_kind) return presentation.card_kind;
+  const text = [
+    presentation.title,
+    attack.name,
+    attack.technique_summary,
+    attack.victims_and_sectors,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  if (presentation.evidence === "research" || presentation.evidence === "finding")
+    return "research";
+  if (presentation.evidence === "provider" || presentation.evidence === "analysis")
+    return "research";
+  if (/supply.?chain|typosquat|rotsquat|slopsquat|pypi|npm|hugging\s*face|skills\.sh/.test(text))
+    return "ecosystem";
+  if (/\baof\b|artex|cyberstrike|oktos|hermes|agentic offensive|mcp gateway|mooncrack/.test(text))
+    return "tooling";
+  if (/breach|suspend|webshell|compromis|incident|victim/.test(text))
+    return "incident";
+  if (presentation.evidence === "vulnerability") return "research";
+  if (presentation.evidence === "campaign") return "tooling";
+  return "research";
 }
 
 export function verifyBundledLogos(slugs) {
