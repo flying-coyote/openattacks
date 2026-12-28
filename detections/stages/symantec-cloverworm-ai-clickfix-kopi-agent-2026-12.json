@@ -1,0 +1,27 @@
+{
+  "lure": {
+    "profile": "phishing",
+    "note": "Fake Teams, Zoom or Calendly invitations on typosquatted domains, sometimes sent from a compromised account of an associate.",
+    "reviewed": "2026-12-28"
+  },
+  "clickfix": {
+    "profile": "windows-shell",
+    "note": "Windows copy button placed a PowerShell cradle with an execution-policy bypass, Invoke-WebRequest and Invoke-Expression on the clipboard. macOS downloaded MSTeams SDK Update.scpt.",
+    "reviewed": "2026-12-28"
+  },
+  "kopi": {
+    "profile": "mac-shell",
+    "note": "curl-to-bash installer for a fake Kopi AI Agent on kopiaiagent[.]com asked for root and installed a persistent background service.",
+    "reviewed": "2026-12-28"
+  },
+  "theft": {
+    "profile": "credentials",
+    "note": "Stealers collected wallets, hardware-wallet seeds, password vaults, Telegram sessions and SSH keys.",
+    "reviewed": "2026-12-28"
+  },
+  "triage": {
+    "profile": "provider",
+    "note": "Operator-side Wallet Checker daemon called an LLM API to flag crypto software and profile victims. This ran on operator infrastructure, not on victim hosts.",
+    "reviewed": "2026-12-28"
+  }
+}
