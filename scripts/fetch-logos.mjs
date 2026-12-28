@@ -68,14 +68,19 @@ async function main() {
   }
   const attacks = entries.map((entry) => entry.data);
   const presentations = readAnnotations("presentation");
-  const { selected, range, totalInWindow } = selectLast30Days(attacks, {
-    asOf: opts.asOf,
-    limit: opts.limit,
-  });
+  const { selected, range, totalInWindow, totalQualified } = selectLast30Days(
+    attacks,
+    {
+      asOf: opts.asOf,
+      limit: opts.limit,
+      presentations,
+      confirmedOnly: true,
+    },
+  );
 
   if (!opts.quiet) {
     console.log(
-      `Last-30-days window ${formatRangeFooter(range)}: ${totalInWindow} entries, selecting ${selected.length}.`,
+      `Last-30-days window ${formatRangeFooter(range)}: ${totalQualified} confirmed of ${totalInWindow} entries, selecting ${selected.length}.`,
     );
   }
 

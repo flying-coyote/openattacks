@@ -32,10 +32,15 @@ const {
 const presentations = Object.fromEntries(
   attacks.map((attack) => [attack.id, present(attack)]),
 );
-const { selected, range, totalInWindow } = selectLast30Days(attacks, {
-  asOf,
-  limit,
-});
+const { selected, range, totalInWindow, totalQualified } = selectLast30Days(
+  attacks,
+  {
+    asOf,
+    limit,
+    presentations,
+    confirmedOnly: true,
+  },
+);
 const cards = buildCards(selected, presentations, roles, href());
 const cols = gridColumns(cards.length);
 const rangeLabel = formatRangeLabel(range);
@@ -48,18 +53,18 @@ const rangeFooter = formatRangeFooter(range);
   aria-labelledby="last30-title"
   data-last30-count={cards.length}
   data-last30-window={totalInWindow}
+  data-last30-qualified={totalQualified}
 >
   <header class="last30-header">
     <div class="last30-intro">
-      <span class="eyebrow">ROLLING WINDOW</span>
+      <span class="eyebrow">CONFIRMED INCIDENTS</span>
       <h2 id="last30-title">
-        Top {cards.length} AI attacks in the last 30 days
+        {cards.length} confirmed AI incidents & affected orgs · last 30 days
       </h2>
       <p>
-        Newest catalog entries from {rangeFooter}. Cards are framed as org
-        incidents, ecosystem / supply-chain abuse, AOF / tooling campaigns, or
-        research / telemetry — logos mark the subject, not always a breached
-        org.
+        Real-world org / SaaS breaches and live ecosystem / supply-chain
+        compromises from {rangeFooter}. Research blogs, telemetry posts, and
+        unexploited tooling are filtered out.
       </p>
     </div>
     <div class="last30-meta">
@@ -79,9 +84,9 @@ const rangeFooter = formatRangeFooter(range);
 
   <ul class="last30-legend" aria-label="Entry types">
     <li><span class="kind-dot kind-incident"></span> Org incident</li>
-    <li><span class="kind-dot kind-ecosystem"></span> Ecosystem</li>
-    <li><span class="kind-dot kind-tooling"></span> AOF / tooling</li>
-    <li><span class="kind-dot kind-research"></span> Research</li>
+    <li>
+      <span class="kind-dot kind-ecosystem"></span> Ecosystem / supply chain
+    </li>
   </ul>
 
   {
@@ -127,9 +132,9 @@ const rangeFooter = formatRangeFooter(range);
   }
 
   <p class="last30-footnote">
-    Editorial selection · Newest {cards.length} of {totalInWindow} in the
-    window · Not a severity ranking · Logos mark subjects, not necessarily
-    breached orgs
+    {cards.length} confirmed incidents of {totalInWindow} catalog entries in
+    the window · Not a severity ranking · Logos mark the affected org or
+    platform
   </p>
 </section>
 

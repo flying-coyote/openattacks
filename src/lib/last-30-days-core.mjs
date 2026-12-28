@@ -7,7 +7,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const LAST_30_DAYS_LIMIT = 30;
+/** Soft cap only — the graphic shows every qualifying incident in-window. */
+export const LAST_30_DAYS_LIMIT = 100;
 export const LAST_30_DAYS_WINDOW = 30;
 export const LOGO_DIR = fileURLToPath(new URL("../../public/logos/", import.meta.url));
 
@@ -25,18 +26,19 @@ export const IMPACT_FROM_EVIDENCE = {
 };
 
 /**
- * How to read a card: does the logo mark a breached org, an ecosystem
- * surface, offensive tooling, or a research/telemetry disclosure?
+ * How to read a card. The rolling graphic only keeps incident + ecosystem
+ * (confirmed compromises). Research / tooling stay for catalog framing but
+ * are filtered out of the poster by default.
  */
 export const CARD_KINDS = {
   incident: {
     id: "incident",
     label: "Org incident",
-    short: "Incident",
+    short: "Org incident",
   },
   ecosystem: {
     id: "ecosystem",
-    label: "Ecosystem",
+    label: "Ecosystem / supply chain",
     short: "Ecosystem",
   },
   tooling: {
@@ -50,6 +52,9 @@ export const CARD_KINDS = {
     short: "Research",
   },
 };
+
+/** Kinds that belong on the confirmed-incident graphic. */
+export const GRAPHIC_INCLUDE_KINDS = new Set(["incident", "ecosystem"]);
 
 /** Known brand / ecosystem logos (Simple Icons slug or bundled filename stem). */
 export const LOGO_ALIASES = {
@@ -172,30 +177,72 @@ export function formatRangeFooter({ start, end }) {
 }
 
 /**
- * Newest-first selection from a rolling window, capped at `limit` (default 30).
+ * Confirmed real-world compromise for the rolling graphic.
+ * Requires an explicit curated card_kind of incident or ecosystem so
+ * research blogs, telemetry, and unexploited tooling stay out — inference
+ * alone is not enough to put a card on the poster.
+ */
+export function qualifiesForGraphic(_attack, presentation = {}) {
+  const curated = presentation.card_kind;
+  return typeof curated === "string" && GRAPHIC_INCLUDE_KINDS.has(curated);
+}
+
+/**
+ * Newest-first selection of confirmed incidents/ecosystem compromises
+ * inside a rolling window. Count is dynamic — no padding to 30.
  * @param {object[]} attacks
- * @param {{ asOf?: string, limit?: number, days?: number }} [options]
+ * @param {{ asOf?: string, limit?: number, days?: number, presentations?: Record<string, object>, confirmedOnly?: boolean }} [options]
  */
 export function selectLast30Days(
   attacks,
-  { asOf, limit = LAST_30_DAYS_LIMIT, days = LAST_30_DAYS_WINDOW } = {},
+  {
+    asOf,
+    limit = LAST_30_DAYS_LIMIT,
+    days = LAST_30_DAYS_WINDOW,
+    presentations = {},
+    confirmedOnly = true,
+  } = {},
 ) {
   const range = windowRange(parseAsOf(asOf), days);
-  const selected = attacks
-    .filter((attack) => inWindow(attack.date_reported, range))
+  const inRange = attacks.filter((attack) => inWindow(attack.date_reported, range));
+  const qualified = confirmedOnly
+    ? inRange.filter((attack) =>
+        qualifiesForGraphic(attack, presentations[attack.id] || {}),
+      )
+    : inRange;
+  const selected = [...qualified]
     .sort(
       (a, b) =>
         dateKey(b.date_reported).localeCompare(dateKey(a.date_reported)) ||
         a.name.localeCompare(b.name),
     )
     .slice(0, limit);
-  return { selected, range, totalInWindow: attacks.filter((a) => inWindow(a.date_reported, range)).length };
+  return {
+    selected,
+    range,
+    totalInWindow: inRange.length,
+    totalQualified: qualified.length,
+  };
 }
 
+/** Balanced columns for a dynamic card count (3–5 preferred, avoid orphans). */
 export function gridColumns(count) {
   if (count <= 0) return 1;
   if (count <= 4) return count;
-  return 5;
+  let best = 5;
+  let bestScore = Infinity;
+  for (const cols of [5, 4, 3]) {
+    const rem = count % cols;
+    const empty = rem === 0 ? 0 : cols - rem;
+    const orphanPenalty = rem === 1 ? 12 : 0;
+    const rows = Math.ceil(count / cols);
+    const score = empty + orphanPenalty + rows * 0.05;
+    if (score < bestScore) {
+      bestScore = score;
+      best = cols;
+    }
+  }
+  return best;
 }
 
 /** Prefer curated card_title; otherwise a short title from presentation or name. */
@@ -339,12 +386,42 @@ export function resolveLogo(attack, presentation = {}, base = "/") {
   return { slug, path: null, fallback: "monogram" };
 }
 
+/** Product/role suffixes that should not drive monogram letters. */
+const MONOGRAM_SKIP = new Set([
+  "mcp",
+  "ci",
+  "svm",
+  "itsm",
+  "aof",
+  "c2",
+  "gguf",
+  "serdia",
+  "updater",
+  "runner",
+  "gov",
+  "iis",
+  "the",
+  "and",
+  "or",
+  "of",
+  "for",
+  "vs",
+  "via",
+]);
+
+/**
+ * Org-faithful initials. Drop product suffixes (ITSM, MCP, SVM, SerDia, CI)
+ * so "Ivanti ITSM" → IV, "NetScaler SVM" → NE, "DEUTZ SerDia" → DE.
+ * Multi-word brands use the first letter of each of the first two
+ * significant words ("Hugging Face" → HF).
+ */
 export function monogram(label) {
   const words = String(label || "")
     .replace(/[^A-Za-z0-9]+/g, " ")
     .trim()
     .split(/\s+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .filter((word) => !MONOGRAM_SKIP.has(word.toLowerCase()));
   if (!words.length) return "OA";
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[1][0]}`.toUpperCase();

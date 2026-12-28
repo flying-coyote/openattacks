@@ -320,16 +320,14 @@ function renderHtml({ cards, range, count }) {
       <div>
         <div class="brand"><span class="open">Open</span><span class="attacks">Attacks</span></div>
         <h1 class="title">
-          Top ${count} AI<br />
-          <span class="hl">Attacks</span><br />
-          In Last 30 Days
+          ${count} Confirmed<br />
+          <span class="hl">AI Incidents</span><br />
+          &amp; Affected Orgs
         </h1>
-        <p class="subtitle">Org incidents · ecosystem abuse · AOF / tooling · research &amp; telemetry. Logos mark subjects, not always breached orgs.</p>
+        <p class="subtitle">Last 30 days · org / SaaS breaches and live ecosystem / supply-chain compromises only. Research blogs and unexploited tooling filtered out.</p>
         <div class="legend">
           <span class="l-incident">Org incident</span>
-          <span class="l-ecosystem">Ecosystem</span>
-          <span class="l-tooling">AOF / tooling</span>
-          <span class="l-research">Research</span>
+          <span class="l-ecosystem">Ecosystem / supply chain</span>
         </div>
       </div>
       <div class="meta">
@@ -344,7 +342,7 @@ function renderHtml({ cards, range, count }) {
       ${cardHtml}
     </section>
     <footer class="footer">
-      <span>Editorial selection · Newest ${count} in the rolling window · Not a severity ranking · Logos ≠ breached orgs</span>
+      <span>${count} confirmed incidents · Rolling 30-day window · Not a severity ranking</span>
       <span>openattacks.ai · Reports ${esc(footerRange)}</span>
     </footer>
   </div>
@@ -364,9 +362,14 @@ async function main() {
   const roles = Object.fromEntries(
     Object.entries(ROLE_SHORT).map(([id, short]) => [id, { short }]),
   );
-  const { selected, range, totalInWindow } = selectLast30Days(
+  const { selected, range, totalInWindow, totalQualified } = selectLast30Days(
     entries.map((e) => e.data),
-    { asOf: opts.asOf, limit: opts.limit },
+    {
+      asOf: opts.asOf,
+      limit: opts.limit,
+      presentations,
+      confirmedOnly: true,
+    },
   );
   const cards = buildCards(selected, presentations, roles, "/");
   const html = renderHtml({
@@ -379,10 +382,14 @@ async function main() {
   mkdirSync(dirname(tmpHtml), { recursive: true });
   writeFileSync(tmpHtml, html);
 
+  // Tall enough for dynamic card counts without awkward cropping.
+  const rows = Math.max(1, Math.ceil(cards.length / gridColumns(cards.length)));
+  const viewportHeight = Math.min(3600, 900 + rows * 280);
+
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({
-      viewport: { width: 2400, height: 1600 },
+      viewport: { width: 2400, height: viewportHeight },
       deviceScaleFactor: 1,
     });
     await page.goto(pathToFileURL(tmpHtml).href, {
@@ -397,7 +404,7 @@ async function main() {
   }
 
   console.log(
-    `Wrote ${opts.out} (${cards.length} of ${totalInWindow} in ${formatRangeFooter(range)})`,
+    `Wrote ${opts.out} (${cards.length} confirmed of ${totalQualified} qualified / ${totalInWindow} in ${formatRangeFooter(range)})`,
   );
 }
 

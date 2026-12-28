@@ -2,33 +2,41 @@
 import Layout from "../layouts/Layout.astro";
 import Last30DaysGrid from "../components/Last30DaysGrid.astro";
 import { getAttacks, href } from "../lib/catalog";
+import { present } from "../lib/presentation";
 import {
   selectLast30Days,
   formatRangeFooter,
 } from "../lib/last-30-days";
 
 const attacks = await getAttacks();
-const { selected, range, totalInWindow } = selectLast30Days(attacks);
+const presentations = Object.fromEntries(
+  attacks.map((attack) => [attack.id, present(attack)]),
+);
+const { selected, range, totalInWindow, totalQualified } = selectLast30Days(
+  attacks,
+  { presentations, confirmedOnly: true },
+);
 const rangeFooter = formatRangeFooter(range);
 const pngHref = href("last-30-days.png");
 ---
 
 <Layout
-  title="Last 30 days — OpenAttacks"
-  description={`Top ${selected.length} AI attacks reported in the last 30 days (${rangeFooter}). A preview of the rolling OpenAttacks social graphic.`}
+  title="Confirmed AI incidents — last 30 days — OpenAttacks"
+  description={`${selected.length} confirmed AI incidents and affected orgs in the last 30 days (${rangeFooter}).`}
   active="catalog"
   canonicalPath={href("last-30-days/")}
 >
   <div class="container last30-page">
     <header class="page-heading">
       <span class="eyebrow">SOCIAL GRAPHIC PREVIEW</span>
-      <h1>Last 30 days</h1>
+      <h1>
+        {selected.length} confirmed AI incidents & affected orgs · last 30 days
+      </h1>
       <p>
-        A rolling look at the newest catalog entries — org incidents, ecosystem
-        abuse, AOF / tooling campaigns, and research / telemetry disclosures.
-        Logos mark the subject of each card, not always a breached org.
-        {totalInWindow} reports fall in this window; the graphic shows the
-        newest {selected.length}.
+        Org / SaaS breaches and live ecosystem / supply-chain compromises only —
+        research blogs and unexploited tooling stay out of the graphic.
+        {totalQualified} confirmed of {totalInWindow} catalog entries in{" "}
+        {rangeFooter}.
       </p>
       <div class="last30-page-actions">
         <a class="button button-primary" href={pngHref} download>
@@ -53,15 +61,15 @@ const pngHref = href("last-30-days.png");
       <figure>
         <img
           src={pngHref}
-          alt={`OpenAttacks top ${selected.length} AI attacks poster for ${rangeFooter}`}
+          alt={`OpenAttacks ${selected.length} confirmed AI incidents poster for ${rangeFooter}`}
           width="1200"
           height="800"
           loading="lazy"
         />
         <figcaption>
-          Regenerated with <code>npm run last30:png</code>. Brand-colored logos
-          are optional; missing marks fall back to monograms. Entry-type labels
-          keep research and tooling cards from reading as org breaches.
+          Regenerated with <code>npm run last30:png</code>. Card count is
+          dynamic — only confirmed incidents and ecosystem compromises. Logos
+          use brand colors; missing marks fall back to org-faithful monograms.
         </figcaption>
       </figure>
     </aside>

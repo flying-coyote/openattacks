@@ -104,6 +104,8 @@ function main() {
   const { selected, range, totalInWindow } = selectLast30Days(attacks, {
     asOf: opts.asOf,
     limit: opts.limit,
+    presentations,
+    confirmedOnly: true,
   });
 
   const missingOptional = [];

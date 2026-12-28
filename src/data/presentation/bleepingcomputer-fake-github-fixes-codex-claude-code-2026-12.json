@@ -1,7 +1,11 @@
 {
   "title": "Fake GitHub fixes on Codex and Claude Code push a loader",
   "summary": "Fake bug-fix comments on openai/codex and anthropics/claude-code told users to run a PowerShell one-liner for syslog[.]sbs. One Claude Code reporter confirmed running it.",
-  "environments": ["development", "windows", "agents"],
+  "environments": [
+    "development",
+    "windows",
+    "agents"
+  ],
   "evidence": "campaign",
   "logo": "github",
   "card_title": "Fake GitHub fixes",

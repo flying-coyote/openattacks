@@ -77,16 +77,24 @@ export type Last30Card = {
 
 export function selectLast30Days(
   attacks: Attack[],
-  options?: { asOf?: string; limit?: number; days?: number },
+  options?: {
+    asOf?: string;
+    limit?: number;
+    days?: number;
+    presentations?: Record<string, Partial<Presentation>>;
+    confirmedOnly?: boolean;
+  },
 ): {
   selected: Attack[];
   range: Last30Range;
   totalInWindow: number;
+  totalQualified: number;
 } {
   return impl.selectLast30Days(attacks, options) as {
     selected: Attack[];
     range: Last30Range;
     totalInWindow: number;
+    totalQualified: number;
   };
 }
 
