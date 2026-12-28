@@ -19,6 +19,8 @@ interface Props {
   limit?: number;
   downloadHref?: string;
   showDownload?: boolean;
+  /** When false, skip the section title/description (page hero owns them). */
+  showHeader?: boolean;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   limit = 30,
   downloadHref = href("last-30-days.png"),
   showDownload = true,
+  showHeader = true,
 } = Astro.props;
 
 const presentations = Object.fromEntries(
@@ -48,39 +51,45 @@ const rangeFooter = formatRangeFooter(range);
 ---
 
 <section
-  class="last30"
+  class:list={["last30", !showHeader && "last30-embedded"]}
   style={`--last30-cols: ${cols}`}
-  aria-labelledby="last30-title"
+  {...(showHeader
+    ? { "aria-labelledby": "last30-title" }
+    : {
+        "aria-label": `${cards.length} confirmed AI incidents and affected orgs, last 30 days`,
+      })}
   data-last30-count={cards.length}
   data-last30-window={totalInWindow}
   data-last30-qualified={totalQualified}
 >
-  <header class="last30-header">
-    <div class="last30-intro">
-      <span class="eyebrow">CONFIRMED INCIDENTS</span>
-      <h2 id="last30-title">
-        {cards.length} confirmed AI incidents & affected orgs · last 30 days
-      </h2>
-      <p>
-        Real-world org / SaaS breaches and live ecosystem / supply-chain
-        compromises from {rangeFooter}. Research blogs, telemetry posts, and
-        unexploited tooling are filtered out.
-      </p>
-    </div>
-    <div class="last30-meta">
-      <div class="last30-date">
-        <span class="last30-date-label">Report window</span>
-        <span class="last30-date-value mono">{rangeLabel}</span>
-      </div>
-      {
-        showDownload && (
-          <a class="button button-primary" href={downloadHref} download>
-            Download PNG
-          </a>
-        )
-      }
-    </div>
-  </header>
+  {
+    showHeader && (
+      <header class="last30-header">
+        <div class="last30-intro">
+          <span class="eyebrow">CONFIRMED INCIDENTS</span>
+          <h2 id="last30-title">
+            {cards.length} confirmed AI incidents & affected orgs · last 30 days
+          </h2>
+          <p>
+            Real-world org / SaaS breaches and live ecosystem / supply-chain
+            compromises from {rangeFooter}. Research blogs, telemetry posts, and
+            unexploited tooling are filtered out.
+          </p>
+        </div>
+        <div class="last30-meta">
+          <div class="last30-date">
+            <span class="last30-date-label">Report window</span>
+            <span class="last30-date-value mono">{rangeLabel}</span>
+          </div>
+          {showDownload && (
+            <a class="button button-primary" href={downloadHref} download>
+              Download PNG
+            </a>
+          )}
+        </div>
+      </header>
+    )
+  }
 
   <ul class="last30-legend" aria-label="Entry types">
     <li><span class="kind-dot kind-incident"></span> Org incident</li>
@@ -147,6 +156,12 @@ const rangeFooter = formatRangeFooter(range);
     --kind-tooling: #a78bfa;
     --kind-research: #94a3b8;
     margin: 0 0 2.5rem;
+  }
+  .last30-embedded {
+    margin-top: 0;
+  }
+  .last30-embedded .last30-legend {
+    margin-top: 0.25rem;
   }
   .last30-header {
     display: flex;

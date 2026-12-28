@@ -4,12 +4,21 @@ test("last-30-days preview shows confirmed-incident cards and PNG download", asy
   page,
 }) => {
   await page.goto("/last-30-days/");
+  const hero = page.locator(".last30-page-hero");
   await expect(
-    page.getByRole("heading", {
+    hero.getByRole("heading", {
       level: 1,
       name: /Confirmed AI incidents/i,
     }),
   ).toBeVisible();
+  await expect(hero.getByText(/Report window/i)).toBeVisible();
+  // Page hero owns the title; the grid must not repeat it.
+  await expect(
+    page.locator("section.last30").getByRole("heading", { level: 2 }),
+  ).toHaveCount(0);
+  const description = await hero.locator("p").first().innerText();
+  expect(description).toMatch(/graphic\.\s+\d+ confirmed/);
+  expect(description).not.toContain("—");
   const section = page.locator("section.last30");
   await expect(section).toBeVisible();
   const count = Number(await section.getAttribute("data-last30-count"));
