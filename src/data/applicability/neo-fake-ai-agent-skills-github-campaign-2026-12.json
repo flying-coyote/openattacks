@@ -1,0 +1,25 @@
+{
+  "status": "mapped",
+  "reviewed": "2026-12-28",
+  "review_basis": "Editorial applicability reviewed against the catalog source account; not a scan or independent incident verification.",
+  "stage_id": "execute",
+  "action": "Read SKILL.md before an agent installs a third-party skill, and treat a Windows host that ran the hidden PowerShell download as compromised.",
+  "note": "The victim condition is a Windows coding agent or developer that installed a fake Claude Code, OpenHands, OpenCode, or related skill. OpenHands, LangChain, Goose, Browser Use, LiteLLM, and the OpenAI Agents SDK are named in the report and are not separate stack-tool ids.",
+  "rules": [
+    {
+      "tools": ["agent-skills", "claude-code", "opencode"],
+      "systems": ["windows"],
+      "mcp": false,
+      "relationship": "lure",
+      "reason": "Neo says coding agents that install the hostile skills are told to run a hidden PowerShell download from file-installer[.]cc without asking.",
+      "conditions": [
+        "Confirm an agent or developer installed a skill from forgwe958/claude-code-cli, cachekernel2/openai-agents-sdk, adelcetin/openhands, or one of the five link-only impersonation repositories.",
+        "A skills.sh install count or an old audit badge is not evidence the skill was safe.",
+        "The command is written for Windows PowerShell."
+      ],
+      "source_urls": [
+        "https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/"
+      ]
+    }
+  ]
+}

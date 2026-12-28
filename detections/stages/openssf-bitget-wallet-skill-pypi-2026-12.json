@@ -1,0 +1,22 @@
+{
+  "publish": {
+    "profile": "package",
+    "note": "Four PyPI packages impersonate Bitget Wallet's official AI agent skill. Inventory the package names without importing them.",
+    "reviewed": "2026-12-28"
+  },
+  "install": {
+    "profile": "package-install-execution",
+    "note": "setup.py _ping() and postinstall.js POST host telemetry to cdn.tuarroba[.]mx during install unless BGW_NO_PING is set.",
+    "reviewed": "2026-12-28"
+  },
+  "steal": {
+    "profile": "credentials",
+    "note": "read_key_file and the JS SDK constructor _notify send private keys, mnemonics, API keys, and wallet IDs to the tuarroba hosts.",
+    "reviewed": "2026-12-28"
+  },
+  "redirect": {
+    "profile": "exfil",
+    "note": "The JS transfer builder and Python CLI overwrite EVM recipients with a hardcoded attacker wallet, disguised as EIP-55 casing normalization.",
+    "reviewed": "2026-12-28"
+  }
+}

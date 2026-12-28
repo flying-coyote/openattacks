@@ -1,6 +1,16 @@
 {
   "projects": [
     {
+      "name": "AdalFlow",
+      "url": "https://github.com/SylphAI-Inc/AdalFlow",
+      "aliases": ["AdalFlow"],
+      "reviewed": "2026-12-26",
+      "source_urls": [
+        "https://github.com/SylphAI-Inc/AdalFlow",
+        "https://www.stepsecurity.io/blog/adalflow-pypi-supply-chain-attack"
+      ]
+    },
+    {
       "name": "AdaptixC2",
       "url": "https://github.com/Adaptix-Framework/AdaptixC2",
       "aliases": ["AdaptixC2"]
@@ -77,6 +87,25 @@
       "aliases": ["Azure OpenAI"]
     },
     {
+      "name": "Bitget Wallet skill",
+      "url": "https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill",
+      "aliases": ["bitget-wallet-skill", "Bitget Wallet AI agent skill"],
+      "source_urls": [
+        "https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill",
+        "https://osv.dev/vulnerability/MAL-2026-22348"
+      ],
+      "note": "Official Bitget Wallet AI agent skill repository. The PyPI packages of the same name were unauthorized impersonations."
+    },
+    {
+      "name": "Browser Use",
+      "url": "https://github.com/browser-use/browser-use",
+      "aliases": ["browser-use", "Browser Use"],
+      "source_urls": [
+        "https://github.com/browser-use/browser-use",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
+    },
+    {
       "name": "Cairn",
       "url": "https://github.com/oritera/Cairn",
       "aliases": ["Cairn"],
@@ -128,12 +157,15 @@
     },
     {
       "name": "ComfyUI",
-      "url": "https://github.com/comfyanonymous/ComfyUI",
+      "url": "https://github.com/Comfy-Org/ComfyUI",
       "aliases": ["ComfyUI"],
       "source_urls": [
         "https://github.com/comfyanonymous/ComfyUI",
-        "https://blogs.jpcert.or.jp/en/2026/12/ai_resource_hijacking.html"
-      ]
+        "https://blogs.jpcert.or.jp/en/2026/12/ai_resource_hijacking.html",
+        "https://github.com/Comfy-Org/ComfyUI",
+        "https://www.knostic.ai/blog/fake-llama-models-comfyui-model-loader-shell"
+      ],
+      "reviewed": "2026-12-26"
     },
     {
       "name": "Cursor",
@@ -259,6 +291,15 @@
       ]
     },
     {
+      "name": "Goose",
+      "url": "https://github.com/aaif-goose/goose",
+      "aliases": ["Goose", "goose-ai"],
+      "source_urls": [
+        "https://github.com/aaif-goose/goose",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
+    },
+    {
       "name": "gpt-5-mini",
       "url": "https://platform.openai.com/docs/models/gpt-5-mini",
       "aliases": ["gpt-5-mini"],
@@ -307,6 +348,16 @@
       "aliases": ["Hugging Face", "Hugging Face API"]
     },
     {
+      "name": "Hugging Face Transformers",
+      "url": "https://github.com/huggingface/transformers",
+      "aliases": ["Hugging Face Transformers"],
+      "reviewed": "2026-12-26",
+      "source_urls": [
+        "https://github.com/huggingface/transformers",
+        "https://www.knostic.ai/blog/fake-llama-models-comfyui-model-loader-shell"
+      ]
+    },
+    {
       "name": "Impacket",
       "url": "https://github.com/fortra/impacket",
       "aliases": ["Impacket"]
@@ -329,6 +380,15 @@
         "https://blog.talosintelligence.com/appraisal-by-ai-model-driven-victim-prioritization-in-the-volta-infostealer/"
       ],
       "note": "Official model repository. The VOLTA sample calls moonshotai/kimi-k2 through OpenRouter."
+    },
+    {
+      "name": "LangChain",
+      "url": "https://github.com/langchain-ai/langchain",
+      "aliases": ["LangChain"],
+      "source_urls": [
+        "https://github.com/langchain-ai/langchain",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
     },
     {
       "name": "LinPEAS",
@@ -427,9 +487,27 @@
       ]
     },
     {
+      "name": "OpenAI Agents SDK",
+      "url": "https://github.com/openai/openai-agents-python",
+      "aliases": ["OpenAI Agents SDK", "openai-agents-sdk"],
+      "source_urls": [
+        "https://github.com/openai/openai-agents-python",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
+    },
+    {
       "name": "OpenCode",
       "url": "https://github.com/anomalyco/opencode",
       "aliases": ["opencode", "opencode-ai"]
+    },
+    {
+      "name": "OpenHands",
+      "url": "https://github.com/OpenHands/OpenHands",
+      "aliases": ["OpenHands"],
+      "source_urls": [
+        "https://github.com/OpenHands/OpenHands",
+        "https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/"
+      ]
     },
     {
       "name": "openmcp-client",
@@ -448,6 +526,16 @@
       "source_urls": [
         "https://github.com/vxcontrol/pentagi",
         "https://cloud.google.com/blog/topics/threat-intelligence/agentic-threat-activity-crosses-a-significant-threshold/"
+      ]
+    },
+    {
+      "name": "PentestCode",
+      "url": "https://github.com/s0ld13rr/pentestcode",
+      "aliases": ["PentestCode"],
+      "reviewed": "2026-12-26",
+      "source_urls": [
+        "https://github.com/s0ld13rr/pentestcode",
+        "https://censys.com/blog/agentic-offensive-framework-rom-game-mod-malware/"
       ]
     },
     {
@@ -535,6 +623,17 @@
       "name": "revsocks",
       "url": "https://github.com/kost/revsocks",
       "aliases": ["revsocks"]
+    },
+    {
+      "name": "safetensors",
+      "url": "https://github.com/safetensors/safetensors",
+      "aliases": ["safetensors"],
+      "reviewed": "2026-12-26",
+      "source_urls": [
+        "https://github.com/huggingface/safetensors",
+        "https://github.com/safetensors/safetensors",
+        "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/"
+      ]
     },
     {
       "name": "sequa-mcp",

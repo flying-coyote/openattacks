@@ -1,0 +1,176 @@
+id: symantec-cloverworm-ai-clickfix-kopi-agent-2026-12
+name: "Symantec: Cloverworm uses commercial AI, ClickFix meeting lures and a trojanized Kopi AI Agent installer against crypto victims"
+aliases:
+  - Cloverworm AI-assisted crypto theft campaign
+  - BlueNoroff ClickFix and Kopi AI Agent campaign
+  - Sapphire Sleet Cloverworm campaign
+date_reported: "2026-12-28"
+date_activity_start: "2025-11"
+date_activity_end: "2026-11"
+researcher: "Marc Elias and Brigid O'Gorman"
+org: Symantec Threat Hunter Team
+sources:
+  - url: https://www.security.com/threat-intelligence/cloverworm-crypto-north-korea-ai
+    title: "Cloverworm: North Korean APT uses AI to Help Compromise More Than 1,900 Crypto and Financial Victims"
+    publisher: Symantec Threat Hunter Team
+  - url: https://arcticwolf.com/resources/blog/bluenoroff-uses-clickfix-fileless-powershell-and-ai-generated-zoom-meetings-to-target-web3-sector/
+    title: "BlueNoroff uses ClickFix, fileless PowerShell, and AI-generated Zoom meetings to target Web3 sector"
+    publisher: Arctic Wolf Labs
+magicsword_coverage: []
+borderline: false
+borderline_note: null
+ai_role: attacker_uses_ai_as_operator
+ai_role_secondary: ai_tool_as_lure
+ai_role_detail: "Symantec recovered the AI-generated titles of roughly 140 chat sessions from the operators, about 100 of them from a paid Grok account, covering CLR-hosted PowerShell, UAC and AMSI bypass, fileless PowerShell, autostart and WMI persistence, and MetaMask, Phantom and Slush wallet vault decryption. The operators also used Claude, ChatGPT, Google Gemini, GitHub Copilot, Cursor and Verdent. A back-office Go tool called Wallet Checker called an LLM over its public API to flag cryptocurrency software in each victim's installed-application list and to build a psychological and demographic profile of the victim, then sent the results to the operators through a Telegram bot. Separately, a fake developer tool called Kopi AI Agent was used as a lure for macOS developers."
+technique_summary: "Symantec Threat Hunter Team (Marc Elias and Brigid O'Gorman, 28 December 2026) describes a Cloverworm (BlueNoroff, Sapphire Sleet, APT38) cryptocurrency and Web3 data-theft campaign active since at least November 2025 and still active in mid-November 2026. More than 1,900 victims in more than two dozen countries were compromised, including Bitcoin traders, Web3 developers, finance executives, venture investors, and staff at at least 11 cryptocurrency exchanges and trading venues. The operators posed as recruiters, investors or business contacts, sometimes from a compromised Telegram account of an associate, and sent fake Microsoft Teams, Zoom or Calendly meeting invitations on typosquatted domains, including teams.microsinfos[.]com and more than 280 look-alike Zoom domains mostly in the webzoom.us family. The fake meeting page recorded the victim's webcam as soon as camera access was granted. A popup styled as a Microsoft Teams SDK deprecation notice then told the victim to run an update. On Windows, the copy button placed a PowerShell command with an execution-policy bypass and an Invoke-WebRequest and Invoke-Expression download cradle on the clipboard, which ran the payload in memory. On macOS, the same button downloaded an AppleScript dropper named MSTeams SDK Update.scpt, or a Zoom-themed equivalent, for a Mach-O stealer. A secondary macOS vector targeted developers with a fake Kopi AI Agent installed through a curl-to-bash one-liner on kopiaiagent[.]com. The installer asked for root, cloned an unverified Python package from github[.]com/LINYIQ66/kopi-agent, registered the victim for API access with a hardcoded provisioning token, installed a persistent background service, and harvested Telegram and WeChat bot tokens for an out-of-band channel. It deployed the same macOS stealer. Stolen data included wallets, hardware-wallet seeds, password-vault exports, Telegram sessions, SSH keys, identity documents and company records, close to two terabytes across nearly 12,800 uploaded files. Operator-side tools included a multi-browser password decryptor, a wordlist generator forked from Crunch, and the Wallet Checker triage daemon. Symantec ties the activity to North Korea through a briefly exposed North Korea-registered IP address, working hours consistent with Pyongyang time, and Korean-language prompts. The report says the videos used in the lures were real webcam recordings, not AI creations. Link fbi-facestealer-bluenoroff-deepfake-2026-11 and bluenoroff-uses-deepfaked-executives-fake-zoom-2025-06."
+initial_access: "Fake Microsoft Teams, Zoom or Calendly meeting invitations on typosquatted domains that led to a ClickFix update prompt, plus a trojanized Kopi AI Agent curl-to-bash installer for macOS developers."
+ai_tooling_and_models:
+  - "Grok (paid account, about 100 recovered chat titles)"
+  - Claude
+  - ChatGPT
+  - Google Gemini
+  - GitHub Copilot
+  - Cursor
+  - Verdent
+  - "Commercial LLM API called by the Wallet Checker triage daemon"
+  - "Kopi AI Agent, a fake developer tool used as a lure"
+other_tooling:
+  - "ClickFix PowerShell cradle with execution-policy bypass, Invoke-WebRequest and Invoke-Expression"
+  - "MSTeams SDK Update.scpt AppleScript dropper"
+  - "curl-to-bash installer install-siew-dai.sh"
+  - "Wallet Checker Go triage daemon"
+  - "Multi-browser password decryptor"
+  - "Wordlist generator forked from Crunch"
+  - "Telegram bot for triage results"
+victims_and_sectors: "Cryptocurrency and Web3 traders, developers, investors, executives, and staff at cryptocurrency exchanges and custody providers. Symantec says current employees of at least 11 exchanges and trading venues were infected."
+regions:
+  - Multiple regions
+region_notes: "Symantec says victims were in more than two dozen countries across North America, Europe, Asia, Africa, the Middle East and Latin America, without a closed country list. North Korea is the actor origin, not a victim region."
+attribution_or_cluster: "Cloverworm, also known as BlueNoroff, Sapphire Sleet and APT38, attributed by Symantec to North Korean actors."
+scale_and_metrics: "More than 1,900 victims in more than two dozen countries. Close to two terabytes across nearly 12,800 uploaded files. More than 280 look-alike Zoom domains. Roughly 140 recovered AI chat session titles."
+prevention_angle: "Treat a meeting link sent in chat that asks for an SDK or app update as hostile, and check that the domain is the vendor's own. Do not paste a command from a meeting page into Run, PowerShell or Terminal. On macOS, do not pipe a curl installer from an unfamiliar AI tool site into bash or run it with root. Prevent PowerShell for users who do not need it and prevent downloaded scripts and unknown executables from running from user-writable folders. Review Telegram and WeChat bot tokens and wallet secrets on any Mac that ran an unknown AI agent installer."
+related_magicsword_projects:
+  - LOLBAS
+source_notes: "Victim counts, lure mechanics, AI chat titles, the Kopi AI Agent installer, Wallet Checker prompts, hashes, domains and IPs are from the 28 December 2026 Symantec Threat Hunter Team report. Symantec links earlier Arctic Wolf reporting on Cloverworm ClickFix activity. Domains and URLs in IOC fields are defanged. The report does not name an RMM tool, a vulnerable driver or a sideloaded DLL."
+last_reviewed: "2026-12-28"
+confidence: high
+category: adversary-use-of-ai
+attribution:
+  actor_name: Cloverworm / BlueNoroff / Sapphire Sleet / APT38
+  actors:
+    - name: Cloverworm / BlueNoroff / Sapphire Sleet / APT38
+      id: sapphire-sleet
+  country: North Korea
+  nation: North Korea
+  motivation: financially-motivated
+  attributed_by: Symantec Threat Hunter Team
+  confidence: high
+  basis: named-actor
+ai_involvement_confidence: confirmed
+detections:
+  - name: PowerShell Download and Execution Cradles
+    format: sigma
+    url: "https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_download_iex.yml"
+    notes: "Windows process creation. PowerShell command line with a download such as Invoke-WebRequest plus Invoke-Expression. Matches the in-memory cradle Symantec describes for the Windows ClickFix command, as long as the command line is logged."
+  - name: Suspicious macOS shell download piped to a shell
+    format: guidance
+    notes: "On macOS, look for curl piped to bash from kopiaiagent[.]com, execution of MSTeams SDK Update.scpt from Downloads, and new persistent background services installed by an AI agent installer. Also review Telegram and WeChat bot token access."
+timeline:
+  first_seen: "2025-11"
+  last_updated: "2026-12-28"
+  updates:
+    - date: "2025-11"
+      source: Symantec Threat Hunter Team
+      summary: "Symantec says the Cloverworm cryptocurrency and Web3 campaign has run since at least November 2025."
+    - date: "2026-05"
+      source: Symantec Threat Hunter Team
+      summary: "In May 2026 the operator asked Gemini, in Korean, about manipulating events with the Calendly API, around chats about calendar reminders and calendar icons."
+    - date: "2026-11"
+      source: Symantec Threat Hunter Team
+      summary: "Symantec says the campaign was still active as recently as mid-November 2026."
+    - date: "2026-12-28"
+      source: Symantec Threat Hunter Team
+      summary: "Symantec publishes the recovered AI chat titles, the Wallet Checker LLM triage, the Kopi AI Agent installer and the victim count."
+iocs:
+  domains:
+    - teams[.]microsinfos[.]com
+    - teams[.]microschats[.]com
+    - teamslive[.]co
+    - teams[.]us02live[.]com
+    - ui01webzoom[.]us
+    - uu03webzoom[.]us
+    - web01zoom[.]com
+    - thriddata[.]com
+    - kopiaiagent[.]com
+    - yi[.]amt[.]land
+  ips:
+    - 104[.]145[.]210[.]107
+    - 83[.]136[.]209[.]22
+    - 163[.]5[.]254[.]207
+    - 175[.]45[.]177[.]251
+    - 188[.]227[.]197[.]136
+    - 83[.]136[.]210[.]229
+  hashes:
+    - 5e00a393039736afcdd3a724ffd777b1966a68a778738ef784a2ed1d4d3cb2d4
+    - a67f8157cf7c946e1c301e1a1d325fccae83a1106ffba7c4a0c0cdfad5882c75
+    - 3295a2ff4f8eeaf28805d0f0713d7be7e6282edc2f9377a19e994f7b201875d4
+    - 70fdb649c40d9bd08a64151b0308827602bbe6733c381e835ca24f933e76652a
+  urls:
+    - hxxps://thriddata[.]com/upload
+    - hxxps://kopiaiagent[.]com/install-siew-dai.sh
+    - hxxps://kopiaiagent[.]com/kp/v1/provision
+    - hxxps://github[.]com/LINYIQ66/kopi-agent
+atlas_techniques:
+  - id: AML.T0052
+    rationale: "Fake Teams, Zoom and Calendly meeting invitations on typosquatted domains lured victims to the ClickFix page."
+    source_urls:
+      - https://www.security.com/threat-intelligence/cloverworm-crypto-north-korea-ai
+  - id: AML.T0011
+    rationale: "Victims were told to run an update command themselves, which started the PowerShell cradle or the AppleScript dropper."
+    source_urls:
+      - https://www.security.com/threat-intelligence/cloverworm-crypto-north-korea-ai
+  - id: AML.T0016.002
+    rationale: "The operators used commercial generative AI tools to research techniques, write code and triage stolen victim data."
+    source_urls:
+      - https://www.security.com/threat-intelligence/cloverworm-crypto-north-korea-ai
+attack_flow:
+  nodes:
+    - id: lure
+      title: Fake meeting invitation
+      description: "The operators, sometimes using a compromised account of an associate, sent fake Teams, Zoom or Calendly invitations on typosquatted domains."
+      kind: access
+      source_urls: &sym
+        - https://www.security.com/threat-intelligence/cloverworm-crypto-north-korea-ai
+    - id: clickfix
+      title: ClickFix update prompt
+      description: "The fake meeting page recorded the webcam, then showed an SDK deprecation notice. On Windows the copy button put a PowerShell download cradle on the clipboard. On macOS it downloaded an AppleScript dropper."
+      kind: execution
+      source_urls: *sym
+    - id: kopi
+      title: Trojanized Kopi AI Agent installer
+      description: "A secondary macOS vector used a curl-to-bash installer for a fake Kopi AI Agent, which installed a persistent service and deployed the same stealer."
+      kind: execution
+      source_urls: *sym
+    - id: theft
+      title: Wallet and data theft
+      description: "The stealers collected wallets, seeds, password vaults, Telegram sessions, SSH keys and documents, close to two terabytes across nearly 12,800 files."
+      kind: impact
+      source_urls: *sym
+    - id: triage
+      title: LLM triage of stolen logs
+      description: "The Wallet Checker daemon called an LLM to flag cryptocurrency software in each victim's installed applications and to profile the victim, sending results to a Telegram bot."
+      kind: ai
+      source_urls: *sym
+  edges:
+    - source: lure
+      target: clickfix
+    - source: clickfix
+      target: theft
+    - source: kopi
+      target: theft
+    - source: theft
+      target: triage
+tags:
+  - phishing-social-eng
+  - malware-tooling-dev
+linked_tools: []
