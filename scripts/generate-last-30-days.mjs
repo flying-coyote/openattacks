@@ -130,31 +130,69 @@ function renderHtml({ cards, range, count }) {
     -webkit-font-smoothing: antialiased;
   }
   .poster {
-    padding: 64px 72px 48px;
+    padding: 0 0 48px;
+  }
+  .brand-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 34px 72px;
+    background: #101013;
+    color: #f4f4f5;
+  }
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px 26px;
+    min-width: 0;
+  }
+  .wordmark {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .wordmark .open { color: #10b981; }
+  .wordmark .attacks { color: #f4f4f5; }
+  .url-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #10b981;
+    color: #042f2e;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .credit {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: #a1a1aa;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .credit strong {
+    color: #e4e4e7;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .header {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 40px;
     align-items: end;
-    margin-bottom: 48px;
-    padding-bottom: 36px;
+    margin: 0 72px 48px;
+    padding: 40px 0 36px;
     border-bottom: 1px solid #d4d4d8;
-  }
-  .brand {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 28px;
-  }
-  .brand span.open { color: #18181b; }
-  .brand span.attacks {
-    display: inline-block;
-    margin-left: 6px;
-    padding: 2px 8px;
-    background: #10b981;
-    color: #042f2e;
   }
   .title {
     font-size: 64px;
@@ -223,17 +261,10 @@ function renderHtml({ cards, range, count }) {
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
-  .badge-oa {
-    width: 84px;
-    height: 84px;
-    border-radius: 18px;
-    background: #101013;
-    color: #10b981;
-    display: grid;
-    place-items: center;
-    font-weight: 700;
-    font-size: 22px;
-    letter-spacing: -0.03em;
+  .grid,
+  .footer {
+    margin-left: 72px;
+    margin-right: 72px;
   }
   .grid {
     display: grid;
@@ -316,9 +347,15 @@ function renderHtml({ cards, range, count }) {
 </head>
 <body>
   <div class="poster">
+    <div class="brand-strip" aria-label="OpenAttacks">
+      <div class="brand-lockup">
+        <div class="wordmark"><span class="open">Open</span><span class="attacks">Attacks</span></div>
+        <span class="url-pill">openattacks.ai</span>
+      </div>
+      <div class="credit">by <strong>MagicSword</strong></div>
+    </div>
     <header class="header">
       <div>
-        <div class="brand"><span class="open">Open</span><span class="attacks">Attacks</span></div>
         <h1 class="title">
           ${count} Confirmed<br />
           <span class="hl">AI Incidents</span><br />
@@ -335,7 +372,6 @@ function renderHtml({ cards, range, count }) {
           <small>Report window</small>
           <span>${esc(label)}</span>
         </div>
-        <div class="badge-oa" aria-hidden="true">OA</div>
       </div>
     </header>
     <section class="grid">
@@ -343,7 +379,7 @@ function renderHtml({ cards, range, count }) {
     </section>
     <footer class="footer">
       <span>${count} confirmed incidents · Rolling 30-day window · Not a severity ranking</span>
-      <span>openattacks.ai · Reports ${esc(footerRange)}</span>
+      <span>Reports ${esc(footerRange)}</span>
     </footer>
   </div>
 </body>
@@ -382,9 +418,9 @@ async function main() {
   mkdirSync(dirname(tmpHtml), { recursive: true });
   writeFileSync(tmpHtml, html);
 
-  // Tall enough for dynamic card counts without awkward cropping.
+  // Tall enough for the brand strip plus dynamic card counts.
   const rows = Math.max(1, Math.ceil(cards.length / gridColumns(cards.length)));
-  const viewportHeight = Math.min(3600, 900 + rows * 280);
+  const viewportHeight = Math.min(3800, 1000 + rows * 280);
 
   const browser = await chromium.launch({ headless: true });
   try {
