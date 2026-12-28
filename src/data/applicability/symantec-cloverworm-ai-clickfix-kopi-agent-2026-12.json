@@ -1,0 +1,25 @@
+{
+  "status": "mapped",
+  "reviewed": "2026-12-28",
+  "review_basis": "Editorial applicability reviewed against the catalog source account; not a scan or independent incident verification.",
+  "stage_id": "clickfix",
+  "action": "Treat meeting links that ask for an update as hostile, and do not paste commands from a meeting page into Run, PowerShell or Terminal.",
+  "note": "The victim condition is a Windows or macOS user who ran the ClickFix update command or the Kopi AI Agent installer.",
+  "rules": [
+    {
+      "tools": [],
+      "systems": ["windows", "macos"],
+      "mcp": false,
+      "relationship": "lure",
+      "reason": "Fake Teams and Zoom meeting pages pushed victims to run an update command, and a fake Kopi AI Agent installer targeted macOS developers.",
+      "conditions": [
+        "Confirm the meeting link domain is not the vendor's own domain.",
+        "Check for PowerShell with Invoke-WebRequest and Invoke-Expression, or MSTeams SDK Update.scpt in Downloads.",
+        "On macOS, check for a curl-to-bash install from kopiaiagent[.]com and a new persistent background service."
+      ],
+      "source_urls": [
+        "https://www.security.com/threat-intelligence/cloverworm-crypto-north-korea-ai"
+      ]
+    }
+  ]
+}
