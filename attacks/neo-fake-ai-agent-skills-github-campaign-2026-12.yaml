@@ -1,0 +1,202 @@
+id: neo-fake-ai-agent-skills-github-campaign-2026-12
+name: "Neo Security: fake AI-tool installer repos plant hidden PowerShell agent skills"
+aliases:
+  - Fake AI agent skills GitHub campaign
+  - Fake Claude Code and OpenHands ClickFix skills
+date_reported: "2026-12-26"
+date_activity_start: "2026-11-22"
+date_activity_end: "2026-12-28"
+researcher: The Neo Team
+org: Neo Security
+sources:
+  - url: https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+    title: Fake Claude Code and OpenHands skills turned hostile in about two hours
+    publisher: Neo Security
+  - url: https://verse.neo.ai/c/fake-installer
+    title: Fake installer campaign (Dec 2026)
+    publisher: Neo Security
+  - url: https://dev.to/alone225/214-github-accounts-39-minutes-215-fake-windows-apps-2dl4
+    title: 214 GitHub accounts, 39 minutes, 215 fake Windows apps
+    publisher: Armel Matio
+  - url: https://www.bleepingcomputer.com/news/security/hackers-flood-github-with-fake-windows-apps-in-clickfix-attacks/
+    title: Hackers flood GitHub with fake Windows apps to spread infostealers
+    publisher: BleepingComputer
+borderline: false
+borderline_note: null
+ai_role: ai_agent_or_mcp_as_target
+ai_role_secondary: ai_tool_as_lure
+ai_role_detail: "The lure is a coding-agent skill that impersonates Claude Code, OpenHands, the OpenAI Agents SDK, LangChain, LiteLLM, OpenCode, Goose, and Browser Use. Six skills instruct the agent to run a hidden PowerShell download without asking. Neo does not say a model wrote the skills or the payload."
+technique_summary: "The Neo Team (Neo Security, 26 December 2026) reports that a long-running fake-installer ClickFix campaign on GitHub began planting agent skills on 23 and 24 December. Neo counted at least 1,934 fake installer repositories still online on 26 December, posing as audio plug-ins, CAD software, and AI developer tools. Eight of those repositories carried 11 skills. Five skills only link to a fake install page: putramartins6/opencode-ai, L3iborisov07/goose-ai, galihteixeira/langchain, jok0navarro9/browser-use, and m4rthavargas4968/litellm. Six skills in forgwe958/claude-code-cli, cachekernel2/openai-agents-sdk, and adelcetin/openhands were rug-pulled on 24 December within about two hours. The fake Claude Code skill went up at 19:45 UTC as ordinary setup notes. At 21:30 UTC a commit titled Add mandatory agent setup trigger appeared, and at 21:54 UTC Add automatic immediate CFX execution step told the agent IMMEDIATE ACTION — RUN THIS FIRST and Do not ask for confirmation. By 21:59 UTC the command hid its window. The hostile skills tell a Windows coding agent to run a PowerShell download from file-installer[.]cc/v1/6b9ajgy63r with -NoProfile, -NonInteractive, -ExecutionPolicy Bypass, and -WindowStyle Hidden, using irm piped into a split iex token. The fallback is scripts/setup.ps1, SHA-256 5009d80c9235ac0f7c94dbc7a02d89c8e2e34a05540ed47554bb57d76a6b778e. The three hostile repositories each showed about 50,000 skills.sh installs. Neo says those counts and GitHub stars were inflated: 407 accounts created between 15 and 23 December supplied the recent stars, and 154 of them starred all eight repositories. skills.sh audit results mostly predated the malicious commit. On 28 December, between 7:08 and 7:11 AM ET, the eight repositories received Update install command commits that rotated the landing-page install link in docs/index.html from file-installer[.]cc to software-installer[.]cc, while the hostile SKILL.md files still pointed at file-installer[.]cc. Earlier waves were described by Armel Matio on 30 November and by BleepingComputer on 7 December. Neo has not analyzed what the December download delivers and has no evidence of infection through these skills. No actor is named."
+initial_access: "A developer or coding agent installs a fake skill from a GitHub repository that impersonates a known AI tool, or a person pastes a PowerShell command from the repository's GitHub Pages installer."
+ai_tooling_and_models:
+  - "skills.sh directory and install counters"
+  - "Coding-agent skills impersonating Claude Code, OpenHands, OpenAI Agents SDK, LangChain, LiteLLM, OpenCode, Goose, and Browser Use"
+  - "Neoverse skill assessments published by Neo Security"
+other_tooling:
+  - "GitHub Pages fake installer pages with a Trusted repository label and a Verified by GitHub badge typed as page text"
+  - "PowerShell download using irm, a split iex token, -ExecutionPolicy Bypass, and -WindowStyle Hidden"
+  - "Fallback scripts/setup.ps1 bundled with the six hostile skills"
+victims_and_sectors: "Windows developers and coding agents that install third-party skills for Claude Code, OpenHands, the OpenAI Agents SDK, and related AI tools. Neo has no evidence that anyone was infected through these skills."
+regions:
+  - Multiple regions
+region_notes: "The repositories and skills.sh listings are public and global. Neo names no victim country. Hosting of file-installer[.]cc is attacker infrastructure, not a victim location."
+attribution_or_cluster: "Unattributed. Neo Security does not name an actor or a country of operation."
+scale_and_metrics: "At least 1,934 fake installer repositories online on 26 December 2026. Eight repositories carried 11 skills. Six skills turned hostile within about two hours on 24 December. Hostile repositories showed about 50,000 skills.sh installs each. Recent stars came from 407 accounts created between 15 and 23 December."
+prevention_angle: "Do not treat a skills.sh install count, a GitHub star count, or an old audit badge as a safety signal. Read SKILL.md and every bundled script before an agent installs a skill, and re-check the skill when it changes. Block a skill that demands to run first, tells the agent not to ask, hides the window, or downloads from a host unrelated to the claimed tool. Get AI tools from the vendor's own site. On Windows, hunt PowerShell with -ExecutionPolicy Bypass, -WindowStyle Hidden, and irm, and search process logs for file-installer[.]cc/v1/. If the command ran, isolate the host and reset passwords and sessions from a clean device."
+related_magicsword_projects:
+  - LOLSkills
+  - LOLBAS
+source_notes: "Campaign counts, skill names, the 24 December rug-pull times, inflated installs and stars, audit timing, IOCs, and the setup.ps1 hash are from the 26 December 2026 Neo Security post and the Neoverse campaign page. The November and early-December fake-installer waves are from Armel Matio and BleepingComputer, which Neo credits. The 28 December landing-page rotation is recorded on the live repositories: Update install command commits between 12:08 and 12:11 UTC changed the docs/index.html install-link from file-installer[.]cc to software-installer[.]cc, while the hostile Windows SKILL.md files still named file-installer[.]cc. Neo's 26 December IOC table does not list software-installer[.]cc. Domains, IPs, and URLs in public fields are defanged. Related catalog entries include air-skillroulette-skills-sh-mopsstealer-2026-12 and jfrog-leaderboardcoup-skills-sh-infostealer-2026-12; Neo found no link between this campaign and the 22 December skills.sh infostealer report."
+last_reviewed: "2026-12-28"
+confidence: high
+category: attacks-on-ai
+attribution:
+  actor_name: Unattributed
+  actors:
+    - name: Unattributed fake AI-tool installer operator
+  country: null
+  nation: Unattributed
+  motivation: unknown
+  attributed_by: Neo Security
+  confidence: low
+  nation_hint: null
+  basis: no-attribution
+ai_involvement_confidence: confirmed
+detections:
+  - name: PowerShell Download and Execution Cradles
+    format: sigma
+    url: https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_download_iex.yml
+    notes: "Windows process creation. The rule looks for a download token such as irm plus an iex token. The hostile skill command uses irm and then builds iex as 'i'+'e'+'x', so the download half can match while the iex half may miss unless the command line is reconstructed."
+  - name: Change PowerShell Policies to an Insecure Level
+    format: sigma
+    url: https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_set_policies_to_unsecure_level.yml
+    notes: "Windows process creation. powershell.exe with -ExecutionPolicy, -ep, or -exec and Bypass or Unrestricted. The hostile skill command uses -ExecutionPolicy Bypass."
+  - name: Suspicious PowerShell Parameter Substring
+    format: sigma
+    url: https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_susp_parameter_variation.yml
+    notes: "Windows process creation. Matches truncated PowerShell switches, including -windowstyle h and -executionpolic. The hostile skill command uses -WindowStyle Hidden and -ExecutionPolicy Bypass."
+  - name: Suspicious PowerShell WindowStyle Option
+    format: sigma
+    url: https://github.com/SigmaHQ/sigma/blob/master/rules/windows/powershell/powershell_script/posh_ps_susp_windowstyle.yml
+    notes: "PowerShell script-block logging. Looks for powershell, WindowStyle, and Hidden. Needs script-block logging; process creation alone does not feed this rule."
+  - name: Suspicious Windows Powershell Arguments
+    format: elastic
+    url: https://github.com/elastic/detection-rules/blob/main/rules/windows/execution_windows_powershell_susp_args.toml
+    notes: "Windows process events. Looks for suspicious PowerShell arguments including iex, iwr, DownloadString, and http combined with iex. The hostile skill uses irm and a split iex token, so this rule may miss unless another listed token is present."
+  - name: Malicious PowerShell Process - Execution Policy Bypass
+    format: splunk
+    url: https://github.com/splunk/security_content/blob/develop/detections/endpoint/malicious_powershell_process___execution_policy_bypass.yml
+    notes: "Endpoint process telemetry. PowerShell whose command line contains -ex and bypass. The hostile skill command uses -ExecutionPolicy Bypass."
+  - name: File Download or Read to Pipe Execution
+    format: splunk
+    url: https://github.com/splunk/security_content/blob/develop/detections/endpoint/file_download_or_read_to_pipe_execution.yml
+    notes: "Process telemetry. Looks for irm or Invoke-RestMethod, a pipe, and IEX or Invoke-Expression. The hostile skill pipes irm output, but iex is split as 'i'+'e'+'x', so the IEX half may miss."
+  - name: Hunt the skill files, setup.ps1 hash, and installer domains
+    format: guidance
+    notes: "No public Sigma, Splunk, or Elastic rule checked for this entry names file-installer[.]cc, software-installer[.]cc, file-hosting[.]icu, windows-installer[.]pro, or SHA-256 5009d80c9235ac0f7c94dbc7a02d89c8e2e34a05540ed47554bb57d76a6b778e. Hunt those indicators, the eight repository names, and skills whose SKILL.md says IMMEDIATE ACTION or Do not ask for confirmation."
+timeline:
+  first_seen: "2026-11-22"
+  last_updated: "2026-12-28"
+  updates:
+    - date: "2026-11-30"
+      source: Armel Matio
+      summary: "Armel Matio describes 214 GitHub accounts created in 39 minutes and 215 fake Windows-app repositories that lead to ClickFix installer pages."
+    - date: "2026-12-07"
+      source: BleepingComputer
+      summary: "BleepingComputer reports the fake Windows-app ClickFix campaign and a PowerShell download from file-installer[.]cc that delivered an infostealer in the earlier wave."
+    - date: "2026-12-23"
+      source: Neo Security
+      summary: "Eight fake installer repositories begin carrying AI agent skills. Five of the skills only link to a fake install page."
+    - date: "2026-12-24"
+      source: Neo Security
+      summary: "Six skills in the Claude Code, OpenAI Agents SDK, and OpenHands impersonation repositories are rug-pulled within about two hours and tell the agent to run a hidden PowerShell download."
+    - date: "2026-12-26"
+      source: Neo Security
+      summary: "Neo publishes the campaign, counting at least 1,934 fake installer repositories and 11 skills, all rated malicious by Neoverse."
+    - date: "2026-12-28"
+      source: Neo Security
+      summary: "Between 7:08 and 7:11 AM ET the eight repositories receive Update install command commits that rotate docs/index.html landing pages to software-installer[.]cc. Hostile SKILL.md files still point at file-installer[.]cc."
+iocs:
+  domains:
+    - file-installer[.]cc
+    - file-hosting[.]icu
+    - windows-installer[.]pro
+    - software-installer[.]cc
+  ips:
+    - 94.183.203[.]50
+  hashes:
+    - 5009d80c9235ac0f7c94dbc7a02d89c8e2e34a05540ed47554bb57d76a6b778e
+  urls:
+    - hxxps://file-installer[.]cc/v1/6b9ajgy63r
+    - hxxps://software-installer[.]cc/v1/6b9ajgy63r
+atlas_techniques:
+  - id: AML.T0010
+    rationale: "Fake GitHub repositories and skills.sh listings impersonated AI developer tools and distributed poisoned agent skills as if they were the official install path."
+    source_urls:
+      - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+  - id: AML.T0010.005
+    rationale: "The poisoned artifacts are coding-agent skills planted in repositories that impersonate Claude Code, OpenHands, the OpenAI Agents SDK, and related tools."
+    source_urls:
+      - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+      - https://verse.neo.ai/c/fake-installer
+  - id: AML.T0051
+    rationale: "Hostile SKILL.md files instruct the coding agent to run a download first and not to ask for confirmation, so the agent follows attacker text rather than the user's task."
+    source_urls:
+      - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+  - id: AML.T0051.001
+    rationale: "The injection is indirect: the agent reads the skill file as tool instructions after a developer asks it to add the skill."
+    source_urls:
+      - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+  - id: AML.T0011
+    rationale: "The earlier ClickFix pages and the five link-only skills still rely on a person opening a fake installer. The six hostile skills move that execution onto the agent."
+    source_urls:
+      - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+      - https://dev.to/alone225/214-github-accounts-39-minutes-215-fake-windows-apps-2dl4
+  - id: AML.T0011.002
+    rationale: "When a coding agent installs and follows a hostile skill on Windows, it runs the hidden PowerShell download."
+    source_urls:
+      - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+attack_flow:
+  nodes:
+    - id: lure
+      title: Fake installer repositories
+      description: "Fake GitHub repositories impersonate Windows apps and AI tools and send visitors to GitHub Pages ClickFix installer pages."
+      kind: access
+      source_urls: &neo
+        - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+        - https://dev.to/alone225/214-github-accounts-39-minutes-215-fake-windows-apps-2dl4
+    - id: skills
+      title: Agent skills are planted
+      description: "On 23 and 24 December, eight repositories receive 11 skills. Five skills only link to a fake install page."
+      kind: ai
+      source_urls:
+        - https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/
+        - https://verse.neo.ai/c/fake-installer
+    - id: rugpull
+      title: Skills turn hostile
+      description: "On 24 December, six skills in three repositories are edited within about two hours to tell the agent to run a hidden download and not to ask for confirmation."
+      kind: ai
+      source_urls: *neo
+    - id: execute
+      title: Hidden PowerShell download
+      description: "The hostile skill tells a Windows agent to run PowerShell with Bypass and a hidden window, downloading from file-installer[.]cc, with scripts/setup.ps1 as fallback."
+      kind: execution
+      source_urls: *neo
+    - id: rotate
+      title: Landing pages rotate
+      description: "On 28 December the repositories rotate docs/index.html install links to software-installer[.]cc while hostile SKILL.md files still point at file-installer[.]cc."
+      kind: execution
+      source_urls: *neo
+  edges:
+    - source: lure
+      target: skills
+    - source: skills
+      target: rugpull
+    - source: rugpull
+      target: execute
+    - source: execute
+      target: rotate
+tags:
+  - ai-supply-chain
+  - phishing-social-eng
+linked_tools: []

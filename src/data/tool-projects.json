@@ -87,6 +87,25 @@
       "aliases": ["Azure OpenAI"]
     },
     {
+      "name": "Bitget Wallet skill",
+      "url": "https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill",
+      "aliases": ["bitget-wallet-skill", "Bitget Wallet AI agent skill"],
+      "source_urls": [
+        "https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill",
+        "https://osv.dev/vulnerability/MAL-2026-22348"
+      ],
+      "note": "Official Bitget Wallet AI agent skill repository. The PyPI packages of the same name were unauthorized impersonations."
+    },
+    {
+      "name": "Browser Use",
+      "url": "https://github.com/browser-use/browser-use",
+      "aliases": ["browser-use", "Browser Use"],
+      "source_urls": [
+        "https://github.com/browser-use/browser-use",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
+    },
+    {
       "name": "Cairn",
       "url": "https://github.com/oritera/Cairn",
       "aliases": ["Cairn"],
@@ -272,6 +291,15 @@
       ]
     },
     {
+      "name": "Goose",
+      "url": "https://github.com/aaif-goose/goose",
+      "aliases": ["Goose", "goose-ai"],
+      "source_urls": [
+        "https://github.com/aaif-goose/goose",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
+    },
+    {
       "name": "gpt-5-mini",
       "url": "https://platform.openai.com/docs/models/gpt-5-mini",
       "aliases": ["gpt-5-mini"],
@@ -352,6 +380,15 @@
         "https://blog.talosintelligence.com/appraisal-by-ai-model-driven-victim-prioritization-in-the-volta-infostealer/"
       ],
       "note": "Official model repository. The VOLTA sample calls moonshotai/kimi-k2 through OpenRouter."
+    },
+    {
+      "name": "LangChain",
+      "url": "https://github.com/langchain-ai/langchain",
+      "aliases": ["LangChain"],
+      "source_urls": [
+        "https://github.com/langchain-ai/langchain",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
     },
     {
       "name": "LinPEAS",
@@ -450,9 +487,27 @@
       ]
     },
     {
+      "name": "OpenAI Agents SDK",
+      "url": "https://github.com/openai/openai-agents-python",
+      "aliases": ["OpenAI Agents SDK", "openai-agents-sdk"],
+      "source_urls": [
+        "https://github.com/openai/openai-agents-python",
+        "https://verse.neo.ai/c/fake-installer"
+      ]
+    },
+    {
       "name": "OpenCode",
       "url": "https://github.com/anomalyco/opencode",
       "aliases": ["opencode", "opencode-ai"]
+    },
+    {
+      "name": "OpenHands",
+      "url": "https://github.com/OpenHands/OpenHands",
+      "aliases": ["OpenHands"],
+      "source_urls": [
+        "https://github.com/OpenHands/OpenHands",
+        "https://www.neo.ai/blog/fake-ai-agent-skills-github-campaign/"
+      ]
     },
     {
       "name": "openmcp-client",

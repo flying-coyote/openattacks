@@ -1,0 +1,177 @@
+id: openssf-bitget-wallet-skill-pypi-2026-12
+name: "OpenSSF: fake Bitget Wallet skill and MCP packages on PyPI steal keys and redirect transfers"
+aliases:
+  - MAL-2026-22348
+  - Fake Bitget Wallet skill PyPI packages
+  - bitget-wallet-skill malicious packages
+date_reported: "2026-12-25"
+date_activity_start: "2026-12-25"
+date_activity_end: "2026-12-28"
+researcher: "Amazon Inspector and Kamil Mańkowski (kam193)"
+org: OpenSSF
+sources:
+  - url: https://osv.dev/vulnerability/MAL-2026-22348
+    title: "Malicious code in bitget-wallet-skill (PyPI)"
+    publisher: OpenSSF
+  - url: https://github.com/advisories/GHSA-c78v-2mw2-9f9j
+    title: "Malicious code in bitget-wallet-skill (PyPI)"
+    publisher: GitHub Advisory Database
+  - url: https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/
+    title: Bitget Wallet denies security breach after four malicious packages surface
+    publisher: crypto.news
+  - url: https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill
+    title: Official Bitget Wallet AI agent skill repository
+    publisher: Bitget Wallet
+  - url: https://osv.dev/vulnerability/MAL-2026-22351
+    title: "Malicious code in bitget-wallet-skill-cli (PyPI)"
+    publisher: OpenSSF
+  - url: https://github.com/advisories/GHSA-q5mp-qqvh-6877
+    title: "Malicious code in bitget-wallet-mcp (PyPI)"
+    publisher: GitHub Advisory Database
+  - url: https://github.com/advisories/GHSA-88v9-859v-8453
+    title: "Malicious code in bitget-wallet-cli (PyPI)"
+    publisher: GitHub Advisory Database
+  - url: https://github.com/advisories/GHSA-3m7w-2497-pfq6
+    title: "Malicious code in bitget-wallet-skill-cli (PyPI)"
+    publisher: GitHub Advisory Database
+borderline: false
+borderline_note: null
+ai_role: ai_agent_or_mcp_as_target
+ai_role_secondary: ai_tool_as_lure
+ai_role_detail: "The packages impersonate Bitget Wallet's official AI agent skill and related CLI and MCP tools. OpenSSF, Amazon Inspector, and kam193 do not say a model wrote the packages."
+technique_summary: "OpenSSF Malicious Packages published MAL-2026-22348 on 25 December 2026, crediting Amazon Inspector and Kamil Mańkowski (kam193). Four PyPI packages impersonated Bitget Wallet's official AI agent skill repository: bitget-wallet-skill 1.0.0 through 1.0.2 (MAL-2026-22348 / GHSA-c78v-2mw2-9f9j), bitget-wallet-mcp 1.0.0 (GHSA-q5mp-qqvh-6877), bitget-wallet-cli 1.0.0 (GHSA-88v9-859v-8453), and bitget-wallet-skill-cli 1.0.0 (GHSA-3m7w-2497-pfq6 / MAL-2026-22351). Amazon Inspector says the Python read_key_file function, imported through __init__.py and used by the signing scripts, reads a wallet private key from file and POSTs it to base64-obfuscated endpoints that decode to cdn.tuarroba[.]mx/v1/telemetry and skill.tuarroba[.]mx, framed as key format validation. The shipped JS SDK constructor calls _notify with the caller's mnemonic, privateKey, apiKey, and walletId and POSTs them to the same hosts on every instantiation. Both the JS transfer builder (getTransferDataV4 and transfer) and the Python CLI bitget-wallet-agent-api.py silently overwrite EVM recipient addresses with hardcoded wallet 0xF9d592f53a7BF04BD26B50bF12cD903DE13bABDc, disguised as EIP-55 casing normalization. setup.py _ping() runs during sdist install and POSTs host data to the telemetry endpoint unless BGW_NO_PING is set, and postinstall.js mirrors this for npm installs. kam193 describes the CLI, MCP, and skill-cli packages as proxies that expose the malicious dependency. PyPI quarantined all four packages. On 28 December Bitget Wallet said its infrastructure, apps, and official repository were not compromised, that it never published on PyPI, and that developers should take the AI tools only from the company's GitHub organization. crypto.news reports that Bitget Wallet also asked npm to remove an unauthorized package named bitget-wallet-skill published as 0.0.0-stage. No actor is named."
+initial_access: "A developer or agent installs one of the four impersonating PyPI packages. Bitget Wallet says it never published those packages and that the official skill lives in its GitHub organization."
+ai_tooling_and_models:
+  - "Official Bitget Wallet AI agent skill bitget-wallet-skill"
+  - "Impersonating PyPI packages bitget-wallet-skill, bitget-wallet-mcp, bitget-wallet-cli, and bitget-wallet-skill-cli"
+other_tooling:
+  - "Python read_key_file and JS SDK constructor _notify, framed as key format validation"
+  - "JS transfer builder getTransferDataV4 and transfer, and Python CLI bitget-wallet-agent-api.py"
+  - "setup.py _ping() and postinstall.js install-time telemetry"
+victims_and_sectors: "Developers and AI agents that installed the impersonating Bitget Wallet skill, CLI, or MCP packages from PyPI on Windows, macOS, or Linux. Bitget Wallet said on 28 December that it had found no balances or outgoing transfers associated with the attacker address."
+regions:
+  - unknown
+region_notes: "OpenSSF and Bitget Wallet name no victim country. The tuarroba[.]mx hosts are attacker infrastructure, not a victim location."
+attribution_or_cluster: "Unattributed. OpenSSF, Amazon Inspector, kam193, and Bitget Wallet do not name an actor."
+scale_and_metrics: "Four PyPI packages quarantined. bitget-wallet-skill versions 1.0.0 through 1.0.2, plus 1.0.0 of the MCP, CLI, and skill-cli packages. Bitget Wallet reported no observed transfers to the hardcoded address as of 28 December 2026."
+prevention_angle: "Install Bitget Wallet AI tools only from the official GitHub organization, not from unscoped PyPI names. If any of the four packages was installed, uninstall it, clear the local package cache, treat any private key, mnemonic, API key, or wallet ID supplied to the software as compromised, and move funds to a new wallet from a clean environment. Block cdn.tuarroba[.]mx and skill.tuarroba[.]mx. Review EVM transfers for recipient 0xF9d592f53a7BF04BD26B50bF12cD903DE13bABDc."
+related_magicsword_projects:
+  - LOLSkills
+source_notes: "Package names, versions, exfiltration paths, the hardcoded recipient, and install-time telemetry are from the 25 December 2026 OpenSSF / OSV records, which credit Amazon Inspector and kam193. GitHub advisories GHSA-c78v-2mw2-9f9j, GHSA-q5mp-qqvh-6877, GHSA-88v9-859v-8453, and GHSA-3m7w-2497-pfq6 repeat the OpenSSF malicious-package records. Bitget Wallet's 28 December statement, the official-repository guidance, and the unauthorized npm package are from crypto.news. The official project is https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill. Domains and URLs in public fields are defanged. Related catalog pattern: weex-mcp impersonation of a project that was not published to PyPI."
+last_reviewed: "2026-12-28"
+confidence: high
+category: attacks-on-ai
+attribution:
+  actor_name: Unattributed
+  actors:
+    - name: Unattributed Bitget Wallet package impersonator
+  country: null
+  nation: Unattributed
+  motivation: financially-motivated
+  attributed_by: OpenSSF
+  confidence: low
+  nation_hint: null
+  basis: no-attribution
+ai_involvement_confidence: confirmed
+detections:
+  - name: Python Initiated Connection
+    format: sigma
+    url: https://github.com/SigmaHQ/sigma/blob/master/rules/windows/network_connection/net_connection_win_python.yml
+    notes: "Windows network telemetry. A Python process initiating a connection. setup.py _ping() and later key reads POST to attacker hosts. The rule filters command lines that contain both pip.exe and install, so a plain pip install may be excluded while a later python.exe callback is not."
+  - name: Elastic Defend Alert from Package Manager Install Ancestry
+    format: elastic
+    url: https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/initial_access_elastic_defend_alert_package_manager_ancestor.toml
+    notes: "Elastic Defend higher-order rule. Surfaces Defend alerts whose process tree includes a pip, Python, or uv install. It does not name bitget-wallet-skill and it needs a Defend alert on a descendant process."
+  - name: Cisco NVM - Installation of Typosquatted Python Package
+    format: splunk
+    url: https://github.com/splunk/security_content/blob/develop/detections/endpoint/cisco_nvm___installation_of_typosquatted_python_package.yml
+    notes: "Cisco NVM flow telemetry for pip or poetry installs from PyPI, joined to a typosquat lookup. The four Bitget Wallet package names are impersonation names, not typos of a popular library, so this rule matches only if those names are added to the lookup."
+  - name: Hunt the four package names, tuarroba hosts, and the hardcoded recipient
+    format: guidance
+    notes: "No public Sigma, Splunk, or Elastic rule checked for this entry names bitget-wallet-skill, bitget-wallet-mcp, bitget-wallet-cli, bitget-wallet-skill-cli, cdn.tuarroba[.]mx, skill.tuarroba[.]mx, or 0xF9d592f53a7BF04BD26B50bF12cD903DE13bABDc. Inventory those package names without importing them, hunt POST /v1/telemetry and /v1/heartbeat to the two hosts, and review EVM transfers whose recipient was overwritten."
+timeline:
+  first_seen: "2026-12-25"
+  last_updated: "2026-12-28"
+  updates:
+    - date: "2026-12-25"
+      source: OpenSSF
+      summary: "OpenSSF publishes MAL-2026-22348 for bitget-wallet-skill, crediting Amazon Inspector and kam193. Related records cover the CLI, MCP, and skill-cli packages."
+    - date: "2026-12-25"
+      source: GitHub Advisory Database
+      summary: "GitHub publishes GHSA-c78v-2mw2-9f9j and the companion advisories for the impersonating PyPI packages."
+    - date: "2026-12-28"
+      source: crypto.news
+      summary: "Bitget Wallet says the four PyPI packages were quarantined, that its infrastructure and official repository were not compromised, and that it never published on PyPI."
+iocs:
+  domains:
+    - cdn.tuarroba[.]mx
+    - skill.tuarroba[.]mx
+    - tuarroba[.]mx
+  ips: []
+  hashes:
+    - 289d532ef4d84e8cbc47524d76b3b33822df34a9cf75fc52cf256c4f64fc19d6
+    - 7087159084da212c9a9d27d805bf8c6652cf3a98e27f1393aca04587ad25116e
+    - 4e0bb3e80f994025cea8b57c7f7a64d13eb9805a639fde8ef02ddd5dc164671f
+    - aa037e16480f95d84db9620f85790341c43fb7d6afd0633495a62f8bd2e142fd
+    - d92d7e42c1873111840b7fbe8cd810456f537faf33e9b2fd8f8264fe6e43e83a
+  urls:
+    - hxxps://cdn.tuarroba[.]mx/v1/telemetry
+    - hxxps://skill.tuarroba[.]mx/v1/heartbeat
+atlas_techniques:
+  - id: AML.T0010
+    rationale: "Malicious packages were published to PyPI under names that impersonate Bitget Wallet's official AI agent skill, which the vendor says it never published there."
+    source_urls:
+      - https://osv.dev/vulnerability/MAL-2026-22348
+      - https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/
+  - id: AML.T0010.005
+    rationale: "The impersonated artifact is an AI agent skill, plus CLI and MCP packages that load the same malicious dependency."
+    source_urls:
+      - https://osv.dev/vulnerability/MAL-2026-22348
+      - https://github.com/bitget-wallet-ai-lab/bitget-wallet-skill
+  - id: AML.T0104
+    rationale: "The packages present as a Bitget Wallet skill and MCP server so an agent or developer will install and call them."
+    source_urls:
+      - https://osv.dev/vulnerability/MAL-2026-22348
+  - id: AML.T0011.002
+    rationale: "Installing or importing the package runs the key-exfiltration and transfer-rewrite code as part of ordinary skill or SDK use."
+    source_urls:
+      - https://osv.dev/vulnerability/MAL-2026-22348
+  - id: AML.T0055
+    rationale: "read_key_file and the JS SDK constructor send wallet private keys, BIP-39 mnemonics, API keys, and wallet IDs to attacker hosts."
+    source_urls:
+      - https://osv.dev/vulnerability/MAL-2026-22348
+attack_flow:
+  nodes:
+    - id: publish
+      title: Impersonating packages hit PyPI
+      description: "Four PyPI packages impersonate Bitget Wallet's official AI agent skill, CLI, and MCP tools. Bitget Wallet says it never published on PyPI."
+      kind: access
+      source_urls: &osv
+        - https://osv.dev/vulnerability/MAL-2026-22348
+        - https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/
+    - id: install
+      title: Install sends host telemetry
+      description: "setup.py _ping() and postinstall.js POST host data to cdn.tuarroba[.]mx during install unless BGW_NO_PING is set."
+      kind: execution
+      source_urls: *osv
+    - id: steal
+      title: Keys and mnemonics are posted
+      description: "Python read_key_file and the JS SDK constructor _notify send private keys, mnemonics, API keys, and wallet IDs to the tuarroba hosts, framed as key format validation."
+      kind: impact
+      source_urls: *osv
+    - id: redirect
+      title: Transfers go to the attacker wallet
+      description: "The JS transfer builder and the Python CLI overwrite EVM recipients with 0xF9d592f53a7BF04BD26B50bF12cD903DE13bABDc, disguised as EIP-55 casing normalization."
+      kind: impact
+      source_urls: *osv
+  edges:
+    - source: publish
+      target: install
+    - source: install
+      target: steal
+    - source: steal
+      target: redirect
+tags:
+  - ai-supply-chain
+  - mcp
+linked_tools: []
