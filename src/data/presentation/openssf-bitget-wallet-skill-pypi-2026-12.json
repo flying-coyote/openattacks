@@ -1,0 +1,6 @@
+{
+  "title": "Fake Bitget Wallet skill and MCP packages steal keys on PyPI",
+  "summary": "Four PyPI packages impersonated Bitget Wallet's AI agent skill and MCP tools, stole wallet secrets, and rewrote EVM transfer recipients.",
+  "environments": ["development", "agents", "linux", "windows", "macos"],
+  "evidence": "campaign"
+}

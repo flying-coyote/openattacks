@@ -1,0 +1,6 @@
+{
+  "title": "Cloverworm uses commercial AI, ClickFix meeting lures and a fake Kopi AI Agent",
+  "summary": "Symantec says Cloverworm compromised more than 1,900 crypto victims with ClickFix meeting lures and a trojanized Kopi AI Agent, and used commercial AI to research techniques and triage stolen data.",
+  "environments": ["windows", "macos"],
+  "evidence": "campaign"
+}

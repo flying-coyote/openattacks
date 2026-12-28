@@ -390,6 +390,13 @@
       "aliases": []
     },
     {
+      "name": "Neo Security",
+      "tier": 3,
+      "aliases": [
+        "The Neo Team"
+      ]
+    },
+    {
       "name": "Knostic",
       "tier": 3,
       "aliases": []
@@ -412,6 +419,13 @@
       "tier": 3,
       "aliases": [
         "LiteLLM"
+      ]
+    },
+    {
+      "name": "Amazon Inspector",
+      "tier": 4,
+      "aliases": [
+        "AWS Inspector"
       ]
     },
     {

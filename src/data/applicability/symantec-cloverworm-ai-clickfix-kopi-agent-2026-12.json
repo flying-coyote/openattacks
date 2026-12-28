@@ -1,0 +1,7 @@
+{
+  "status": "not_assessed",
+  "reviewed": "2026-12-28",
+  "review_basis": "Editorial applicability reviewed against the catalog source account; not a scan or independent incident verification.",
+  "note": "The reported exposure is a Windows or macOS user who ran a ClickFix update command from a fake meeting page, or a macOS developer who ran the trojanized Kopi AI Agent installer. The operators' own use of Grok, Claude, ChatGPT and other commercial AI tools is not victim exposure, and the stack selector has no tool for a meeting lure.",
+  "rules": []
+}

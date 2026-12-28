@@ -1,0 +1,27 @@
+{
+  "lure": {
+    "profile": "phishing",
+    "note": "Fake GitHub repositories impersonate Windows apps and AI tools and send visitors to GitHub Pages ClickFix installer pages.",
+    "reviewed": "2026-12-28"
+  },
+  "skills": {
+    "profile": "skill-review",
+    "note": "Eight repositories received 11 skills impersonating Claude Code, OpenHands, OpenAI Agents SDK, LangChain, LiteLLM, OpenCode, Goose, and Browser Use. Review the skill files, not the skills.sh install count.",
+    "reviewed": "2026-12-28"
+  },
+  "rugpull": {
+    "profile": "agent-input",
+    "note": "On 24 December six skills were edited to tell the agent to run a download first and not to ask for confirmation. A skill that looked harmless earlier the same day is not evidence it stayed harmless.",
+    "reviewed": "2026-12-28"
+  },
+  "execute": {
+    "profile": "windows-shell",
+    "note": "Hostile skills tell a Windows agent to run PowerShell with -ExecutionPolicy Bypass and -WindowStyle Hidden, downloading from file-installer[.]cc, with scripts/setup.ps1 as fallback.",
+    "reviewed": "2026-12-28"
+  },
+  "rotate": {
+    "profile": "windows-shell",
+    "note": "On 28 December landing-page install links in docs/index.html rotated to software-installer[.]cc while hostile SKILL.md files still pointed at file-installer[.]cc.",
+    "reviewed": "2026-12-28"
+  }
+}

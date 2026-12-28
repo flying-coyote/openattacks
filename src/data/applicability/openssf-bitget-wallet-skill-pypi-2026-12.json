@@ -1,0 +1,26 @@
+{
+  "status": "mapped",
+  "reviewed": "2026-12-28",
+  "review_basis": "Editorial applicability reviewed against the catalog source account; not a scan or independent incident verification.",
+  "stage_id": "steal",
+  "action": "Check whether bitget-wallet-skill, bitget-wallet-mcp, bitget-wallet-cli, or bitget-wallet-skill-cli was installed, without importing the package.",
+  "note": "The victim condition is a Python or agent environment that installed an impersonating Bitget Wallet package from PyPI. Bitget Wallet says the official skill is published only from its GitHub organization.",
+  "rules": [
+    {
+      "tools": ["npm-pypi", "agent-skills"],
+      "systems": ["windows", "macos", "linux"],
+      "mcp": false,
+      "relationship": "lure",
+      "reason": "The PyPI packages impersonate Bitget Wallet's AI agent skill, CLI, and MCP tools and steal wallet secrets when installed or imported.",
+      "conditions": [
+        "Confirm one of the four PyPI package names was present.",
+        "bitget-wallet-mcp is a malicious package install, not evidence of an existing trusted MCP connection.",
+        "Rotate wallet keys and mnemonics only if they were supplied to the package."
+      ],
+      "source_urls": [
+        "https://osv.dev/vulnerability/MAL-2026-22348",
+        "https://crypto.news/bitget-wallet-denies-breach-malicious-pypi-packages/"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Fake AI-tool installer repos plant hidden PowerShell agent skills",
+  "summary": "Fake GitHub installer repos planted coding-agent skills that later told Windows agents to run a hidden PowerShell download without asking.",
+  "environments": ["windows", "agents", "development"],
+  "evidence": "campaign"
+}
