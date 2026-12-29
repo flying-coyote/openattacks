@@ -1,0 +1,22 @@
+{
+  "lure": {
+    "profile": "phishing",
+    "note": "Look-alike utility download sites redirect visitors through dynamic DNS to ZIP archives in cloud storage.",
+    "reviewed": "2026-12-29"
+  },
+  "rmm": {
+    "profile": "windows-dll-sideload",
+    "note": "Renamed Microsoft-signed SqlSetupBootstrapper.exe loads a malicious SqlSetupBootstrapper.dll, which silently installs a rogue ScreenConnect MSI.",
+    "reviewed": "2026-12-29"
+  },
+  "loader": {
+    "profile": "windows-shell",
+    "note": "PowerShell pushed through ScreenConnect disables Defender, logging and Windows Update, adds persistence, and launches Digger with a one-time scheduled task.",
+    "reviewed": "2026-12-29"
+  },
+  "theft": {
+    "profile": "credentials",
+    "note": "Digger collects browser cookies, Discord tokens, Cursor authentication data and Claude Code credentials.",
+    "reviewed": "2026-12-29"
+  }
+}

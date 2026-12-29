@@ -1,0 +1,6 @@
+{
+  "title": "CL-CRI-1313 uses rogue ScreenConnect to deploy Digger against AI coding credentials",
+  "summary": "Unit 42 says fake utility downloads infected hundreds of victims with rogue ScreenConnect clients and the Digger RAT, which steals Cursor and Claude Code credentials and mines cryptocurrency.",
+  "environments": ["windows"],
+  "evidence": "campaign"
+}

@@ -1,0 +1,173 @@
+id: unit42-cl-cri-1313-digger-screenconnect-2026-12
+name: "Unit 42 CL-CRI-1313: fake utility downloads install rogue ScreenConnect and Digger, which steals Cursor and Claude Code credentials"
+aliases:
+  - CL-CRI-1313
+  - Digger
+date_reported: "2026-12-28"
+researcher: Rem Dudas, Sun Obziler
+org: Unit 42
+sources:
+  - url: https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+    title: "Abuse With RMMs: The Needle in a Haystack"
+    publisher: Unit 42
+  - url: https://cert.orange.pl/aktualnosci/dystrybucja-strojanizowanego-oprogramowania-rmm-z-wykorzystaniem-modeli-ai/
+    title: Dystrybucja strojanizowanego oprogramowania RMM z wykorzystaniem modeli AI
+    publisher: CERT Orange Polska
+magicsword_coverage: []
+borderline: false
+ai_role: ai_credential_theft
+ai_role_secondary: other
+ai_role_detail: "Digger specifically targets AI coding tools. It reads authentication and account values stored under cursorAuth/ keys in Cursor state.vscdb, and collects a .credentials.json file; status strings and a dedicated /api/claude/upload endpoint indicate that it targets Claude Code CLI OAuth tokens. CERT Orange Polska reported in April 2026 that an earlier phase used SEO and LLM poisoning: a fake PhotoRec page embedded JSON-LD metadata and text written to make AI models recommend the site, and ChatGPT gave a user the attacker domain instead of the official one."
+technique_summary:
+  Unit 42 (Rem Dudas and Sun Obziler, 28 December 2026) describes CL-CRI-1313, a financially motivated campaign active since January 2026. More than 100 look-alike domains impersonate about 40 popular utilities, including Windows Update Blocker, PuTTY and FortiClient. Download buttons redirect through dynamic DNS to ZIP archives in cloud storage. A renamed, Microsoft-signed SqlSetupBootstrapper.exe sideloads a malicious SqlSetupBootstrapper.dll, which silently installs a genuine ScreenConnect MSI configured for the attacker relays, with the configuration stored in the Authenticode signature block. ScreenConnect is disguised as a Microsoft Visual C++ runtime folder and a service named like a version number. The operator then pushes PowerShell through ScreenConnect to disable Microsoft Defender, logging and Windows Update, add a Run key and scheduled tasks, and launch Digger through a one-time scheduled task. Digger is a C# stealer and RAT that mines cryptocurrency, steals
+  browser cookies, Discord tokens, Cursor authentication data and Claude Code credentials, installs self-signed code-signing certificates into the Trusted Root store. Its loader appends random bytes to Digger to change each copy.
+initial_access: Users download ZIP archives from look-alike software download sites reached through search engine poisoning. In the April 2026 phase, CERT Orange Polska also documented a ChatGPT answer pointing to a malicious download site.
+ai_tooling_and_models:
+  - Cursor IDE (stolen authentication data)
+  - Claude Code (targeted OAuth credentials)
+  - ChatGPT (recommended an attacker download site in the earlier phase reported by CERT Orange Polska)
+other_tooling:
+  - ScreenConnect (LOLRMM), rogue self-hosted relays
+  - SqlSetupBootstrapper.exe sideloading SqlSetupBootstrapper.dll
+  - Digger RAT
+  - PowerShell (run.ps1, wsc.ps1)
+  - Scheduled tasks and Run keys
+  - winsqlite3.dll
+  - ccv.exe and mzcv.exe, helpers using NirSoft ChromeCookiesView and MZCookiesView command syntax
+  - lolMiner, SRBMiner-MULTI, gminer, bzminer, miniZ
+  - ConfuserEx 1.6.0
+victims_and_sectors: Users of Windows utilities seeking downloads of common software. Unit 42 assesses that the choice of lures and GPU mining goal suggest targeting of users with high-security endpoints. No specific sectors are named.
+regions:
+  - unknown
+region_notes: Unit 42 says the campaign infected hundreds of victims globally. CERT Orange Polska reported the earlier phase in April 2026.
+attribution_or_cluster: Unattributed financially motivated cluster tracked by Unit 42 as CL-CRI-1313.
+scale_and_metrics: Hundreds of victims globally since January 2026. More than 100 look-alike domains impersonating about 40 utilities. Digger version 1.2.871 was the most recent build Unit 42 recovered.
+prevention_angle: Download utilities only from the vendor site and allow only approved RMM tools. Prevent untrusted software downloaded from look-alike sites, droppers in ZIP archives, and unapproved remote access tools with application control. Revoke Cursor and Claude Code sessions and clear browser sessions on infected machines, and remove attacker certificates added to the Trusted Root store.
+related_magicsword_projects:
+  - LOLRMM
+  - LOLBAS
+source_notes: Current campaign facts and indicators are from Unit 42, 28 December 2026, which links the 23 April 2026 CERT Orange Polska report by Michał Łopacki as an earlier phase. Unit 42 separately describes CL-UNK-1332, an AnyDesk intrusion at a Southeast Asian government entity, which is not part of this entry. Legitimate decoy and signed-host file hashes are omitted. Unit 42 found no vulnerability in the legitimate RMM products and says none of the impersonated products were compromised.
+last_reviewed: "2026-12-29"
+confidence: high
+iocs:
+  domains:
+    - 442.open-fast-ports[.]com
+    - 442.fast-ports[.]com
+    - 442.bot-ports[.]com
+    - support.open-port-online[.]xyz
+    - open.open-port-online[.]xyz
+    - support.open-port-vpn[.]top
+    - open2.trusts-vpns[.]top
+    - safe.trusts-vpns[.]top
+    - update.tap-vpns[.]top
+    - enter.fast-ports[.]com
+    - enter.open-fast-ports[.]com
+    - dl.services-manager[.]org
+    - dl.ddu[.]software
+    - updateblocker[.]org
+    - updateblocker[.]io
+    - 3-shared-ai.theworkpc[.]com
+    - downloadputty[.]net
+    - downloadputty[.]io
+    - download-putty[.]org
+    - forticlient[.]io
+    - crystal-diskinfo[.]net
+    - occt[.]dev
+    - hibit-uninstaller[.]com
+    - winmerge[.]io
+    - ventoy[.]io
+    - cpuz[.]online
+  ips:
+    - 145.79.140[.]47
+    - 51.146.240[.]110
+    - 62.171.140[.]208
+    - 192.142.52[.]64
+  hashes:
+    - c59e673c2960bdaa3f48d9ed4c9111503bfd53906e0883cf026596fce75832c7
+    - a6719d57611e189cc0f74a08337923534b0bda0f5be8694ab8bfbc58430b2958
+    - c934cc868a7e985753ccaaef66d3e0714819be1d5549d600e113e09c93142cb9
+    - 1a287a7f08f184429e4b34834da50e8b8c6e21b680f417af520c9ffe19f71eac
+    - c5a23de2786d9984976938a9c73876c6642838b3f95ab62d866d4c6fe540d91c
+    - 4491af3af73e33d98da93c26c438ed8f28cc4635a8b41d5ede5e415a8be43c7f
+    - 8eecfde0514d6750e74c4866d9defd648d5c68d878f2b9ebe004ce78792eeaa3
+    - 174c1065b52e870ae00bfcde4b30ccdd475da0800d54b1662e3b1dfa06b18230
+    - 6d962885ba35313dc82a428cfe8f4a4bd704795b7c0864334a37c098f22f66f0
+    - 26955ef5b97d2c3d5387dc692bf07a5e10117e85b96159b5ef102ab16f6e14d2
+  urls:
+    - hxxps[:]//pub-6a90252f6d70443d960d6ac029dbd446.r2[.]dev/Wub_setup.zip
+    - hxxps[:]//pub-a8a710bcd7404550a1c98e9e9ee6c0c1.r2[.]dev/update.bin
+    - hxxps[:]//enter.open-fast-ports[.]com/App_Extensions/d7103bd7-ca5d-4f74-8359-04cb04d6f829/Payload.ashx
+    - hxxps[:]//files.catbox[.]moe/b2wfms.bin
+    - hxxps[:]//3-shared-ai.theworkpc[.]com/RuntimeHost.exe
+    - hxxps[:]//3-shared-ai.theworkpc[.]com/api/boot/event
+atlas_techniques:
+  - id: AML.T0055
+    rationale: Digger reads Cursor authentication data and Claude Code credential files.
+    source_urls:
+      - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+attack_flow:
+  nodes:
+    - id: lure
+      title: Look-alike download site
+      description: A look-alike site redirects the download to a ZIP archive containing a renamed SqlSetupBootstrapper.exe and a malicious SqlSetupBootstrapper.dll.
+      kind: access
+      source_urls:
+        - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+    - id: rmm
+      title: Rogue ScreenConnect
+      description: The sideloaded DLL silently installs a ScreenConnect client disguised as a Visual C++ runtime and connected to attacker relays.
+      kind: execution
+      source_urls:
+        - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+    - id: loader
+      title: PowerShell and scheduled tasks
+      description: The operator disables defenses and launches Digger through a one-time scheduled task.
+      kind: execution
+      source_urls:
+        - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+    - id: theft
+      title: AI coding credentials and mining
+      description: Digger collects Cursor and Claude Code credentials, browser cookies and Discord tokens, and manages cryptocurrency miners.
+      kind: ai
+      source_urls:
+        - https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+  edges:
+    - source: lure
+      target: rmm
+    - source: rmm
+      target: loader
+    - source: loader
+      target: theft
+category: attacks-on-ai
+attribution:
+  actor_name: CL-CRI-1313
+  actors:
+    - name: CL-CRI-1313
+  country: null
+  nation: Unattributed
+  motivation: financially-motivated
+  attributed_by: Unit 42
+  confidence: medium
+  basis: cluster
+ai_involvement_confidence: confirmed
+detections:
+  - name: CL-CRI-1313 rogue ScreenConnect and Digger artifacts
+    format: guidance
+    url: https://unit42.paloaltonetworks.com/rmm-abuse-threat-hunting/
+    notes: Windows. Look for ScreenConnect installed under C:\Program Files (x86)\Microsoft Visual C++ 2015, 2017, 2019 or 2022 folders with version-like service names, SqlSetupBootstrapper.dll loaded by a renamed SqlSetupBootstrapper.exe from a download folder, and Digger C6133A08 folders under Microsoft\Windows\Caches. Digger uses the user agent MinerClient/1.0 and the paths /api/boot/event and /api/claude/upload.
+timeline:
+  first_seen: 2026-01
+  last_updated: "2026-12-29"
+  updates:
+    - date: 2026-01
+      source: Unit 42
+      summary: Unit 42 says CL-CRI-1313 has operated its fake-download scheme since January 2026.
+    - date: "2026-04-23"
+      source: CERT Orange Polska
+      summary: CERT Orange Polska reports an earlier phase using SEO and LLM poisoning to distribute ScreenConnect.
+    - date: "2026-12-28"
+      source: Unit 42
+      summary: Unit 42 documents the current ScreenConnect and Digger chain.
+tags:
+  - phishing-social-eng
+  - api-key-account-abuse
